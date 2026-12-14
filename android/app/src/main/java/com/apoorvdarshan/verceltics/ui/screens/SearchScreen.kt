@@ -21,6 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.ui.unit.dp
 import com.apoorvdarshan.verceltics.domain.IntegrationCatalog
 import com.apoorvdarshan.verceltics.domain.IntegrationProvider
@@ -48,15 +50,15 @@ fun SearchScreen(
     ) {
         item(key = "heading") {
             SectionHeading(
-                eyebrow = "All 27 integrations",
-                title = "Find anything",
+                eyebrow = stringResource(R.string.search_all_integrations),
+                title = stringResource(R.string.search_find_anything),
             )
         }
         item(key = "search") {
             ControlSearchField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = "Search providers or capabilities",
+                placeholder = stringResource(R.string.search_placeholder),
                 modifier = Modifier.fillMaxWidth(),
                 testTag = "globalSearch.field",
                 focusRequester = focusRequester,
@@ -65,9 +67,9 @@ fun SearchScreen(
         item(key = "resultHeading") {
             Text(
                 text = when {
-                    query.isBlank() -> "ALL PROVIDERS"
-                    results.size == 1 -> "1 RESULT"
-                    else -> "${results.size} RESULTS"
+                    query.isBlank() -> stringResource(R.string.search_all_providers)
+                    results.size == 1 -> stringResource(R.string.search_one_result)
+                    else -> stringResource(R.string.search_many_results, results.size)
                 },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,

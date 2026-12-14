@@ -305,6 +305,7 @@ private fun NavigationDestinationButton(
         targetValue = colors.onSurface,
         label = "${destination.id} dock content",
     )
+    val destinationDescription = destinationContentDescription(destination, showsBadge)
     Box(
         modifier = modifier
             .fillMaxHeight()
@@ -316,7 +317,7 @@ private fun NavigationDestinationButton(
                 .fillMaxSize()
                 .testTag("mainNavigation.${destination.id}")
                 .semantics {
-                    contentDescription = destinationContentDescription(destination, showsBadge)
+                    contentDescription = destinationDescription
                     role = Role.Tab
                     selected = isSelected
                 },
@@ -343,11 +344,7 @@ private fun NavigationDestinationButton(
                     )
                     if (labelLayout != NavigationLabelLayout.ICON_ONLY) {
                         Text(
-                            text = if (labelLayout == NavigationLabelLayout.COMPACT) {
-                                destination.compactLabel
-                            } else {
-                                destination.label
-                            },
+                            text = destination.localizedLabel(),
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -379,6 +376,8 @@ private fun SearchDockButton(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val searchDescription = stringResource(R.string.nav_search_workspace_cd)
+    val searchLabel = stringResource(R.string.nav_search)
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -399,7 +398,7 @@ private fun SearchDockButton(
                 .fillMaxSize()
                 .testTag("mainNavigation.search")
                 .semantics {
-                    contentDescription = "Search current workspace"
+                    contentDescription = searchDescription
                     role = Role.Button
                 },
             color = Color.Transparent,
@@ -424,7 +423,7 @@ private fun SearchDockButton(
                     )
                     if (labelLayout != NavigationLabelLayout.ICON_ONLY) {
                         Text(
-                            text = "Search",
+                            text = searchLabel,
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = 1,
                         )
@@ -492,10 +491,14 @@ private val DockShape = RoundedCornerShape(24.dp)
 private val SelectedShape = RoundedCornerShape(19.dp)
 private val MinimumTouchTarget: Dp = 48.dp
 
+@Composable
 private fun destinationContentDescription(
     destination: AppNavigationDestination,
     showsBadge: Boolean,
-): String = if (showsBadge) "${destination.label}, update available" else destination.label
+): String {
+    val label = destination.localizedLabel()
+    return if (showsBadge) stringResource(R.string.nav_update_available, label) else label
+}
 
 /** Material window-size breakpoint: medium and expanded windows get a navigation rail. */
 internal const val NavigationRailMinWidthDp: Float = 600f
@@ -615,6 +618,7 @@ fun AppNavigationRail(
     ) {
         visibleNavigationDestinations.forEach { destination ->
             val showsBadge = showsAboutBadge && destination == AppNavigationDestination.ABOUT
+            val destinationDescription = destinationContentDescription(destination, showsBadge)
             NavigationRailItem(
                 selected = selectedDestination == destination,
                 onClick = { onDestinationSelected(destination) },
@@ -645,7 +649,7 @@ fun AppNavigationRail(
                     .padding(vertical = 2.dp)
                     .testTag("mainNavigation.${destination.id}")
                     .semantics {
-                        contentDescription = destinationContentDescription(destination, showsBadge)
+                        contentDescription = destinationDescription
                     },
                 colors = NavigationRailItemDefaults.colors(
                     selectedIconColor = colors.onSurface,
@@ -665,13 +669,14 @@ private fun RailSearchButton(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val searchDescription = stringResource(R.string.nav_search_workspace_cd)
     Surface(
         onClick = onClick,
         modifier = modifier
             .size(56.dp)
             .testTag("mainNavigation.search")
             .semantics {
-                contentDescription = "Search current workspace"
+                contentDescription = searchDescription
                 role = Role.Button
             },
         shape = RoundedCornerShape(18.dp),

@@ -124,4 +124,6 @@
     <string name="cf_advanced_api_sub">任意 v4 REST 请求 · JSON、文本、Base64 或多部分表单</string>
     <string name="cf_write_guarded_title">写入操作受保护</string>
     <string name="cf_write_guarded_body">变更将使用已连接的 Cloudflare 凭据执行。破坏性操作始终会请求二次确认。</string>
+    <string name="cf_zone_fallback">Cloudflare 区域</string>
+    <string name="cf_pages_fallback">Cloudflare Pages</string>
 </resources>

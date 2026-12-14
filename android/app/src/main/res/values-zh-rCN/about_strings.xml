@@ -77,4 +77,8 @@
 
     <string name="about_made_by">由 Apoorv Darshan 开发</string>
     <string name="about_disclaimer">Verceltics 是一款独立应用，与任何受支持的托管平台或服务商无关联、授权或赞助关系。所有服务商名称与商标均归其各自所有者所有。</string>
+    <string name="about_section_preview">预览演示</string>
+    <string name="about_sample_show">显示示例数据</string>
+    <string name="about_sample_exit">退出演示数据</string>
+    <string name="about_sample_subtitle">体验示例托管项目与站点分析。你的真实账号数据保持独立隔离。</string>
 </resources>

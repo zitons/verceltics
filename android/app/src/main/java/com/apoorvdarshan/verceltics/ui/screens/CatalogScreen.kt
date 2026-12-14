@@ -41,6 +41,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -79,7 +81,7 @@ fun CatalogScreen(
             ControlSearchField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = "Search ${workspace.displayName.lowercase()}",
+                placeholder = stringResource(R.string.catalog_search_placeholder, workspace.displayName.lowercase()),
                 modifier = Modifier.fillMaxWidth(),
                 testTag = "catalog.${workspace.id}.search",
             )
@@ -93,11 +95,11 @@ fun CatalogScreen(
         }
         item(key = "heading") {
             SectionHeading(
-                eyebrow = "${workspace.displayName} control desk",
-                title = if (query.isBlank()) "Choose a provider" else "Search results",
+                eyebrow = stringResource(R.string.catalog_control_desk, workspace.displayName),
+                title = stringResource(if (query.isBlank()) R.string.catalog_choose_provider else R.string.catalog_search_results),
                 trailing = {
                     LabelChip(
-                        text = "${providers.size} shown",
+                        text = stringResource(R.string.catalog_shown_count, providers.size),
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                     )
@@ -194,13 +196,13 @@ private fun InventoryBand(
                 Spacer(Modifier.height(14.dp))
                 if (useStackedStats) {
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        LedgerStat(value = visibleCount.toString(), label = "VISIBLE")
-                        LedgerStat(value = totalCount.toString(), label = "TOTAL")
+                        LedgerStat(value = visibleCount.toString(), label = stringResource(R.string.catalog_stat_visible))
+                        LedgerStat(value = totalCount.toString(), label = stringResource(R.string.catalog_stat_total))
                     }
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        LedgerStat(value = visibleCount.toString(), label = "VISIBLE")
-                        LedgerStat(value = totalCount.toString(), label = "TOTAL")
+                        LedgerStat(value = visibleCount.toString(), label = stringResource(R.string.catalog_stat_visible))
+                        LedgerStat(value = totalCount.toString(), label = stringResource(R.string.catalog_stat_total))
                     }
                 }
             }

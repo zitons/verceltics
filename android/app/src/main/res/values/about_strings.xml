@@ -77,4 +77,8 @@
 
     <string name="about_made_by">Made by Apoorv Darshan</string>
     <string name="about_disclaimer">Verceltics is an independent app and is not affiliated with, endorsed by, or sponsored by any supported hosting platform, domain registrar, analytics provider, or webmaster service. All provider names and marks belong to their respective owners.</string>
+    <string name="about_section_preview">Preview</string>
+    <string name="about_sample_show">Show sample data</string>
+    <string name="about_sample_exit">Exit sample data</string>
+    <string name="about_sample_subtitle">Explore example hosting, domains, and site analytics. Your accounts stay separate.</string>
 </resources>

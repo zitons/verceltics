@@ -124,4 +124,6 @@
     <string name="cf_advanced_api_sub">Any v4 REST request · JSON, text, Base64 or multipart</string>
     <string name="cf_write_guarded_title">Write access is guarded</string>
     <string name="cf_write_guarded_body">Changes use the connected Cloudflare credential. Destructive actions always ask for confirmation.</string>
+    <string name="cf_zone_fallback">Cloudflare zone</string>
+    <string name="cf_pages_fallback">Cloudflare Pages</string>
 </resources>

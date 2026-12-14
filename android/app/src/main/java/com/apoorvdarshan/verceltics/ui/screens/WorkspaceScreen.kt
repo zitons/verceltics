@@ -418,7 +418,7 @@ private fun WorkspaceTopBar(
                     connectedProviders.forEach { provider ->
                         DropdownMenuItem(text = { Text(provider.displayName) }, onClick = { expanded = false; onSelectProvider(provider) })
                     }
-                    DropdownMenuItem(text = { Text("Add account") }, onClick = { expanded = false; onAccountAction() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.provider_menu_add_account)) }, onClick = { expanded = false; onAccountAction() })
                 }
             }
         }
@@ -1001,34 +1001,35 @@ private fun workspaceAdditionalConnectionCopy(workspace: Workspace): WorkspaceEm
             actionTitle = stringResource(R.string.workspace_connect_another),
         )
         Workspace.REGISTRARS -> WorkspaceEmptyCopy(
-            title = "Add another registrar",
-            message = "Connect another registrar without replacing your saved account.",
-            actionTitle = "Connect another",
+            title = stringResource(R.string.workspace_add_another_registrar_title),
+            message = stringResource(R.string.workspace_add_another_registrar_message),
+            actionTitle = stringResource(R.string.workspace_connect_another),
         )
         Workspace.SITES -> WorkspaceEmptyCopy(
-            title = "Add another site service",
-            message = "Connect search, analytics, uptime, or another performance provider.",
-            actionTitle = "Connect another",
+            title = stringResource(R.string.workspace_add_another_site_title),
+            message = stringResource(R.string.workspace_add_another_site_message),
+            actionTitle = stringResource(R.string.workspace_connect_another),
         )
     }
 
+@Composable
 private fun workspaceEmptyCopy(workspace: Workspace): WorkspaceEmptyCopy = when (workspace) {
     Workspace.HOSTING -> WorkspaceEmptyCopy(
-        title = "No hosting account",
-        message = "Connect a hosting platform to see projects, deployments, logs, domains, and analytics.",
-        actionTitle = "Connect hosting",
+        title = stringResource(R.string.workspace_empty_hosting_title),
+        message = stringResource(R.string.workspace_empty_hosting_message),
+        actionTitle = stringResource(R.string.workspace_empty_hosting_action),
     )
 
     Workspace.REGISTRARS -> WorkspaceEmptyCopy(
-        title = "No registrar account",
-        message = "Connect a registrar to track expiry, renewal, privacy, locks, and nameservers.",
-        actionTitle = "Connect registrar",
+        title = stringResource(R.string.workspace_empty_registrar_title),
+        message = stringResource(R.string.workspace_empty_registrar_message),
+        actionTitle = stringResource(R.string.workspace_empty_registrar_action),
     )
 
     Workspace.SITES -> WorkspaceEmptyCopy(
-        title = "Connect a site service",
-        message = "View search, analytics, performance, and uptime providers in separate focused dashboards.",
-        actionTitle = "Connect a service",
+        title = stringResource(R.string.workspace_empty_site_title),
+        message = stringResource(R.string.workspace_empty_site_message),
+        actionTitle = stringResource(R.string.workspace_empty_site_action),
     )
 }
 

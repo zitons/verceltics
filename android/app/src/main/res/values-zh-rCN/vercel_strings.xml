@@ -192,4 +192,20 @@
     <string name="vercel_editor_remove">移除</string>
     <string name="vercel_editor_domain_placeholder">域名（例如 example.com）</string>
     <string name="vercel_editor_add_domain">添加域名</string>
+    <string name="vercel_editor_all">全部</string>
+    <string name="vercel_editor_none">无</string>
+    <string name="vercel_editor_confirm_delete_var">确定删除变量 %1$s（%2$s）吗？
+分支：%3$s
+自定义环境：%4$s</string>
+    <string name="vercel_editor_confirm_add_var">确定为 %2$s 添加变量 %1$s 吗？
+%3$s</string>
+    <string name="vercel_editor_confirm_replace_var">确定为 %2$s 替换变量 %1$s 吗？
+%3$s</string>
+    <string name="vercel_editor_value_empty">新值为空。</string>
+    <string name="vercel_editor_value_hidden">新值已隐藏。</string>
+    <string name="vercel_editor_confirm_remove_domain">确定从该项目中移除 %1$s 吗？该域名上的流量可能会受到影响。</string>
+    <string name="vercel_editor_confirm_add_domain">确定将 %1$s 绑定到此项目吗？</string>
+    <string name="vercel_editor_target_production">生产环境</string>
+    <string name="vercel_editor_target_preview">预览环境</string>
+    <string name="vercel_editor_target_development">开发环境</string>
 </resources>

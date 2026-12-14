@@ -8,6 +8,7 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URI
 import java.util.Locale
+import java.util.zip.GZIPInputStream
 import java.util.concurrent.CancellationException
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -138,10 +139,18 @@ private class HttpUrlConnectionCall(
                 if (declaredLength > maximumResponseBytes) {
                     throw ResponseTooLargeException(maximumResponseBytes)
                 }
-                val stream = if (statusCode >= HttpURLConnection.HTTP_BAD_REQUEST) {
+                val rawStream = if (statusCode >= HttpURLConnection.HTTP_BAD_REQUEST) {
                     connection.errorStream
                 } else {
                     connection.inputStream
+                }
+                val contentEncoding = connection.getHeaderField("Content-Encoding")
+                    ?.trim()
+                    ?.lowercase(Locale.ROOT)
+                val stream = when {
+                    rawStream == null -> null
+                    contentEncoding == "gzip" || contentEncoding == "x-gzip" -> GZIPInputStream(rawStream)
+                    else -> rawStream
                 }
                 val responseBody = stream?.use(::readBounded) ?: ByteArray(0)
                 return try {
@@ -179,7 +188,6 @@ private class HttpUrlConnectionCall(
         connection.useCaches = false
         connection.doInput = true
         connection.setRequestProperty("Accept", "application/json")
-        connection.setRequestProperty("Accept-Encoding", "identity")
         connection.setRequestProperty("User-Agent", "Verceltics-Android/${BuildConfig.VERSION_NAME}")
         headers.forEach(connection::setRequestProperty)
         bearerToken?.use { token ->

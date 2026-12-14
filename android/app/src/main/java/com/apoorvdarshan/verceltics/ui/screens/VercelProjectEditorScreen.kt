@@ -124,7 +124,7 @@ internal fun VercelProjectEditorScreen(
                             TextButton(enabled = enabled && entry.type in setOf("encrypted", "plain", "sensitive") && entry.targets.isNotEmpty() && entry.gitBranch == null && entry.customEnvironmentIds.isEmpty(), onClick = {
                                 environmentId = entry.id; variableKey = entry.key; variableValue = ""; targets = entry.targets.toSet(); environmentType = entry.type
                             }) { Text(stringResource(R.string.vercel_editor_edit)) }
-                            TextButton(enabled = enabled, onClick = { confirm(VercelProjectChange.DeleteEnvironment(entry.id), "Delete variable ${entry.key} (${entry.targets.joinToString()})?\nBranch: ${entry.gitBranch ?: "All"}\nCustom environments: ${entry.customEnvironmentIds.joinToString().ifEmpty { "None" }}") }) { Text(stringResource(R.string.vercel_editor_delete)) }
+                            TextButton(enabled = enabled, onClick = { confirm(VercelProjectChange.DeleteEnvironment(entry.id), context.getString(R.string.vercel_editor_confirm_delete_var, entry.key, entry.targets.joinToString(), entry.gitBranch ?: context.getString(R.string.vercel_editor_all), entry.customEnvironmentIds.joinToString().ifEmpty { context.getString(R.string.vercel_editor_none) })) }) { Text(stringResource(R.string.vercel_editor_delete)) }
                         }
                     }
                     HorizontalDivider()
@@ -133,14 +133,27 @@ internal fun VercelProjectEditorScreen(
                     OutlinedTextField(value = variableValue, onValueChange = { variableValue = it }, enabled = enabled,
                         label = { Text(stringResource(R.string.vercel_editor_variable_value)) }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
                     listOf("production", "preview", "development").forEach { target ->
+                        val targetLabel = when (target) {
+                            "production" -> stringResource(R.string.vercel_editor_target_production)
+                            "preview" -> stringResource(R.string.vercel_editor_target_preview)
+                            else -> stringResource(R.string.vercel_editor_target_development)
+                        }
                         Row {
                             Checkbox(checked = target in targets, enabled = enabled && (environmentType != "sensitive" || target != "development"), onCheckedChange = { checked -> targets = if (checked) targets + target else targets - target })
-                            Text(target, modifier = Modifier.padding(top = 12.dp))
+                            Text(targetLabel, modifier = Modifier.padding(top = 12.dp))
                         }
                     }
                     Button(enabled = enabled && variableKey.isNotBlank() && targets.isNotEmpty(), onClick = {
-                        confirm(VercelProjectChange.SaveEnvironment(environmentId, variableKey.trim(), variableValue, targets.toList(), environmentType),
-                            "${if (environmentId == null) "Add" else "Replace"} variable ${variableKey.trim()} for ${targets.joinToString()}?\n${if (variableValue.isEmpty()) "The new value is empty." else "The new value is hidden."}")
+                        val valueHint = context.getString(if (variableValue.isEmpty()) R.string.vercel_editor_value_empty else R.string.vercel_editor_value_hidden)
+                        confirm(
+                            VercelProjectChange.SaveEnvironment(environmentId, variableKey.trim(), variableValue, targets.toList(), environmentType),
+                            context.getString(
+                                if (environmentId == null) R.string.vercel_editor_confirm_add_var else R.string.vercel_editor_confirm_replace_var,
+                                variableKey.trim(),
+                                targets.joinToString(),
+                                valueHint,
+                            ),
+                        )
                     }) { Text(stringResource(R.string.vercel_editor_save_variable)) }
                     if (environmentId != null) TextButton(onClick = { clearVariable() }, enabled = enabled) { Text(stringResource(R.string.vercel_editor_cancel_edit)) }
                 }
@@ -148,11 +161,11 @@ internal fun VercelProjectEditorScreen(
                     Text(stringResource(R.string.vercel_editor_domains_hint))
                     entries.forEach { entry ->
                         Text("${entry.name} | ${stringResource(if (entry.verified) R.string.vercel_editor_verified else R.string.vercel_editor_verification_required)}")
-                        TextButton(enabled = enabled, onClick = { confirm(VercelProjectChange.RemoveDomain(entry.name), "Remove ${entry.name} from this project? Traffic on this domain may be affected.") }) { Text(stringResource(R.string.vercel_editor_remove)) }
+                        TextButton(enabled = enabled, onClick = { confirm(VercelProjectChange.RemoveDomain(entry.name), context.getString(R.string.vercel_editor_confirm_remove_domain, entry.name)) }) { Text(stringResource(R.string.vercel_editor_remove)) }
                     }
                     HorizontalDivider()
                     EditorField(stringResource(R.string.vercel_editor_domain_placeholder), domain, enabled) { domain = it }
-                    Button(enabled = enabled && domain.isNotBlank(), onClick = { confirm(VercelProjectChange.AddDomain(domain.trim()), "Bind ${domain.trim()} to this project?") }) { Text(stringResource(R.string.vercel_editor_add_domain)) }
+                    Button(enabled = enabled && domain.isNotBlank(), onClick = { confirm(VercelProjectChange.AddDomain(domain.trim()), context.getString(R.string.vercel_editor_confirm_add_domain, domain.trim())) }) { Text(stringResource(R.string.vercel_editor_add_domain)) }
                 }
             }
             Spacer(Modifier.height(24.dp))

@@ -192,4 +192,20 @@
     <string name="vercel_editor_remove">Remove</string>
     <string name="vercel_editor_domain_placeholder">Domain (example.com)</string>
     <string name="vercel_editor_add_domain">Add domain</string>
+    <string name="vercel_editor_all">All</string>
+    <string name="vercel_editor_none">None</string>
+    <string name="vercel_editor_confirm_delete_var">Delete variable %1$s (%2$s)?
+Branch: %3$s
+Custom environments: %4$s</string>
+    <string name="vercel_editor_confirm_add_var">Add variable %1$s for %2$s?
+%3$s</string>
+    <string name="vercel_editor_confirm_replace_var">Replace variable %1$s for %2$s?
+%3$s</string>
+    <string name="vercel_editor_value_empty">The new value is empty.</string>
+    <string name="vercel_editor_value_hidden">The new value is hidden.</string>
+    <string name="vercel_editor_confirm_remove_domain">Remove %1$s from this project? Traffic on this domain may be affected.</string>
+    <string name="vercel_editor_confirm_add_domain">Bind %1$s to this project?</string>
+    <string name="vercel_editor_target_production">Production</string>
+    <string name="vercel_editor_target_preview">Preview</string>
+    <string name="vercel_editor_target_development">Development</string>
 </resources>

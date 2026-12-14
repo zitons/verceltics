@@ -1033,7 +1033,7 @@ private fun CloudflareDashboard(
                             key("zone-${zone.id}") {
                                 CloudflareResourceRow(
                                     title = zone.name,
-                                    subtitle = listOfNotNull(zone.planName, zone.type).joinToString(" · ").ifBlank { "Cloudflare zone" },
+                                    subtitle = listOfNotNull(zone.planName, zone.type).joinToString(" · ").ifBlank { stringResource(R.string.cf_zone_fallback) },
                                     status = if (zone.isActive) "Active" else zone.status ?: "Unknown",
                                     icon = Icons.Rounded.Public,
                                     testTag = "cloudflare.zone.${zone.id}",
@@ -1049,7 +1049,7 @@ private fun CloudflareDashboard(
                             key("pages-${project.id}") {
                                 CloudflareResourceRow(
                                     title = project.name,
-                                    subtitle = project.domains.firstOrNull() ?: project.subdomain ?: "Cloudflare Pages",
+                                    subtitle = project.domains.firstOrNull() ?: project.subdomain ?: stringResource(R.string.cf_pages_fallback),
                                     status = project.latestDeploymentStatus ?: "Project",
                                     icon = Icons.Rounded.Description,
                                     testTag = "cloudflare.pages.${project.id}",
@@ -1086,7 +1086,7 @@ private fun CloudflareDashboard(
             items(zones, key = { "zone-${it.id}" }) { zone ->
                 CloudflareResourceRow(
                     title = zone.name,
-                    subtitle = listOfNotNull(zone.planName, zone.type).joinToString(" · ").ifBlank { "Cloudflare zone" },
+                    subtitle = listOfNotNull(zone.planName, zone.type).joinToString(" · ").ifBlank { stringResource(R.string.cf_zone_fallback) },
                     status = if (zone.isActive) "Active" else zone.status ?: "Unknown",
                     icon = Icons.Rounded.Public,
                     testTag = "cloudflare.zone.${zone.id}",
@@ -1101,7 +1101,7 @@ private fun CloudflareDashboard(
             items(pages, key = { "pages-${it.id}" }) { project ->
                 CloudflareResourceRow(
                     title = project.name,
-                    subtitle = project.domains.firstOrNull() ?: project.subdomain ?: "Cloudflare Pages",
+                    subtitle = project.domains.firstOrNull() ?: project.subdomain ?: stringResource(R.string.cf_pages_fallback),
                     status = project.latestDeploymentStatus ?: "Project",
                     icon = Icons.Rounded.Description,
                     testTag = "cloudflare.pages.${project.id}",

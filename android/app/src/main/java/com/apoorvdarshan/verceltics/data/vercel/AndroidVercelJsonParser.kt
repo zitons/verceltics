@@ -273,7 +273,13 @@ class AndroidVercelJsonParser : VercelJsonParser {
             val points = mutableListOf<VercelAnalyticsPoint>()
             if (reader.peek() == JsonToken.BEGIN_ARRAY) {
                 reader.beginArray()
-                while (reader.hasNext()) points += readAnalyticsPoint(reader)
+                while (reader.hasNext()) {
+                    if (reader.peek() == JsonToken.BEGIN_OBJECT) {
+                        points += readAnalyticsPoint(reader)
+                    } else {
+                        reader.skipValue()
+                    }
+                }
                 reader.endArray()
             } else {
                 reader.skipValue()
@@ -365,23 +371,34 @@ class AndroidVercelJsonParser : VercelJsonParser {
         }
     }
 
-    private fun <T> parse(bytes: ByteArray, block: (JsonReader) -> T): T = try {
-        ByteArrayInputStream(bytes).use { input ->
-            InputStreamReader(input, StandardCharsets.UTF_8).use { text ->
-                JsonReader(text).use { reader ->
-                    reader.isLenient = false
-                    val result = block(reader)
-                    if (reader.peek() != JsonToken.END_DOCUMENT) {
-                        throw VercelResponseFormatException("Vercel returned trailing JSON data.")
+    private fun <T> parse(bytes: ByteArray, block: (JsonReader) -> T): T {
+        if (bytes.isEmpty() || bytes.all { it == ' '.code.toByte() || it == '\n'.code.toByte() || it == '\r'.code.toByte() || it == '\t'.code.toByte() }) {
+            throw VercelResponseFormatException("Vercel returned an empty response.")
+        }
+        return try {
+            ByteArrayInputStream(bytes).use { input ->
+                InputStreamReader(input, StandardCharsets.UTF_8).use { text ->
+                    JsonReader(text).use { reader ->
+                        reader.isLenient = false
+                        val result = block(reader)
+                        if (reader.peek() != JsonToken.END_DOCUMENT) {
+                            throw VercelResponseFormatException("Vercel returned trailing JSON data.")
+                        }
+                        result
                     }
-                    result
                 }
             }
+        } catch (error: VercelResponseFormatException) {
+            throw error
+        } catch (error: Exception) {
+            val detail = error.message?.trim()?.takeIf(String::isNotEmpty)
+            val message = if (detail != null) {
+                "Vercel returned malformed JSON (${error.javaClass.simpleName}: $detail)."
+            } else {
+                "Vercel returned malformed JSON (${error.javaClass.simpleName})."
+            }
+            throw VercelResponseFormatException(message, error)
         }
-    } catch (error: VercelResponseFormatException) {
-        throw error
-    } catch (error: Exception) {
-        throw VercelResponseFormatException("Vercel returned malformed JSON.", error)
     }
 
     companion object {
