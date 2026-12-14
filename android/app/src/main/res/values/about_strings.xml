@@ -19,7 +19,7 @@
 
     <string name="about_updates_not_configured">Version %1$s · Update checks unavailable</string>
     <string name="about_check_updates">Check for Updates</string>
-    <string name="about_checking_updates">Checking Google Play…</string>
+    <string name="about_checking_updates">Checking GitHub Releases…</string>
     <string name="about_update_available">Update available</string>
     <string name="about_update_failed">Update check failed</string>
     <string name="about_version_format">Version %1$s</string>

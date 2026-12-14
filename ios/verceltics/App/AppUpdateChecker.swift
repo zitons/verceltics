@@ -4,12 +4,14 @@ import Observation
 @Observable
 @MainActor
 final class AppUpdateChecker {
-    private static let appID = "6761645656"
-    private static let fallbackAppStoreURL = URL(string: "https://apps.apple.com/us/app/verceltics/id6761645656")
+    private static let releasesAPIURL = URL(string: "https://api.github.com/repos/zitons/verceltics/releases?per_page=10")
         ?? URL(fileURLWithPath: "/")
+    private static let fallbackReleasesURL = URL(string: "https://github.com/zitons/verceltics/releases")
+        ?? URL(fileURLWithPath: "/")
+    private static let previewTagPrefix = "preview-"
 
     var latestVersion: String?
-    var appStoreURL = fallbackAppStoreURL
+    var appStoreURL = fallbackReleasesURL
     var isChecking = false
     var hasChecked = false
     var errorMessage: String?
@@ -17,17 +19,26 @@ final class AppUpdateChecker {
     private var lastCheckedAt: Date?
 
 #if DEBUG
-    /// UI tests and hosted unit tests never contact the App Store.
+    /// UI tests and hosted unit tests never contact GitHub Releases.
     var checksAppStore = true
 #endif
 
     var currentVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.0"
+        let shortVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.1"
+        if !currentCommitSHA.isEmpty {
+            return "\(shortVersion) (\(currentCommitSHA))"
+        }
+        return shortVersion
+    }
+
+    private var currentCommitSHA: String {
+        (Bundle.main.infoDictionary?["VercelticsGitCommitSHA"] as? String)?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
 
     var isUpdateAvailable: Bool {
-        guard let latestVersion else { return false }
-        return Self.compareVersions(latestVersion, currentVersion) == .orderedDescending
+        guard let latestVersion, !currentCommitSHA.isEmpty else { return false }
+        return latestVersion.lowercased() != "\(Self.previewTagPrefix)\(currentCommitSHA.lowercased())"
     }
 
     func checkForUpdates(force: Bool = false) async {
@@ -50,69 +61,43 @@ final class AppUpdateChecker {
         }
 
         do {
-            guard var components = URLComponents(string: "https://itunes.apple.com/lookup") else {
-                throw URLError(.badURL)
-            }
-            components.queryItems = [
-                URLQueryItem(name: "id", value: Self.appID),
-                URLQueryItem(name: "country", value: "us")
-            ]
+            var request = URLRequest(url: Self.releasesAPIURL)
+            request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+            request.setValue("Verceltics-iOS", forHTTPHeaderField: "User-Agent")
 
-            guard let lookupURL = components.url else { throw URLError(.badURL) }
             let (data, response) = try await ProviderRequestSecurity.data(
-                for: URLRequest(url: lookupURL),
+                for: request,
                 maximumResponseBytes: 1_000_000
             )
             guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
                 throw URLError(.badServerResponse)
             }
 
-            let lookup = try JSONDecoder().decode(AppStoreLookupResponse.self, from: data)
-            guard let result = lookup.results.first else {
-                throw URLError(.cannotParseResponse)
+            let releases = try JSONDecoder().decode([GitHubReleaseEntry].self, from: data)
+            guard let latestPreview = releases.first(where: {
+                !($0.draft ?? false) && $0.tagName.lowercased().hasPrefix(Self.previewTagPrefix)
+            }) else {
+                latestVersion = nil
+                appStoreURL = Self.fallbackReleasesURL
+                return
             }
 
-            latestVersion = result.version
-            appStoreURL = URL(string: result.trackViewURL) ?? Self.fallbackAppStoreURL
+            latestVersion = latestPreview.tagName
+            appStoreURL = URL(string: latestPreview.htmlURL) ?? Self.fallbackReleasesURL
         } catch {
             errorMessage = "Unable to check right now"
         }
     }
-
-    private static func compareVersions(_ lhs: String, _ rhs: String) -> ComparisonResult {
-        let lhsParts = versionParts(lhs)
-        let rhsParts = versionParts(rhs)
-        let maxCount = max(lhsParts.count, rhsParts.count)
-
-        for index in 0..<maxCount {
-            let left = index < lhsParts.count ? lhsParts[index] : 0
-            let right = index < rhsParts.count ? rhsParts[index] : 0
-
-            if left > right { return .orderedDescending }
-            if left < right { return .orderedAscending }
-        }
-
-        return .orderedSame
-    }
-
-    private static func versionParts(_ version: String) -> [Int] {
-        version.split(separator: ".").map { part in
-            let digits = part.prefix { $0.isNumber }
-            return Int(digits) ?? 0
-        }
-    }
 }
 
-private struct AppStoreLookupResponse: Decodable {
-    let results: [AppStoreLookupResult]
-}
-
-private struct AppStoreLookupResult: Decodable {
-    let version: String
-    let trackViewURL: String
+private struct GitHubReleaseEntry: Decodable {
+    let tagName: String
+    let htmlURL: String
+    let draft: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case version
-        case trackViewURL = "trackViewUrl"
+        case tagName = "tag_name"
+        case htmlURL = "html_url"
+        case draft
     }
 }

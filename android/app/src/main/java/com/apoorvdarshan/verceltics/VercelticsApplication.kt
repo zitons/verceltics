@@ -14,6 +14,7 @@ import com.apoorvdarshan.verceltics.ui.onboarding.FirstLaunchExperienceStore
 import com.apoorvdarshan.verceltics.ui.onboarding.SharedPreferencesFirstLaunchPreferences
 import com.apoorvdarshan.verceltics.ui.pagespeed.NativePageSpeedUiGateway
 import com.apoorvdarshan.verceltics.ui.screens.about.AboutScreenController
+import com.apoorvdarshan.verceltics.ui.screens.about.GitHubPreReleaseUpdateChecker
 import com.apoorvdarshan.verceltics.ui.screens.about.PlayInAppUpdateChecker
 import com.apoorvdarshan.verceltics.ui.screens.about.SharedPreferencesAppearancePreferenceStore
 import com.apoorvdarshan.verceltics.ui.screens.about.currentAndroidAppVersion
@@ -75,7 +76,7 @@ class VercelticsApplication : Application() {
     val aboutController: AboutScreenController by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         AboutScreenController(
             appearanceStore = SharedPreferencesAppearancePreferenceStore(this),
-            updateChecker = playUpdateChecker,
+            updateChecker = GitHubPreReleaseUpdateChecker(BuildConfig.GIT_COMMIT_SHA),
             version = currentAndroidAppVersion(),
         )
     }

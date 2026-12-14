@@ -276,7 +276,7 @@ struct AboutView: View {
 
     private var updateSubtitle: String {
         if appUpdateChecker.isChecking {
-            return "Checking App Store..."
+            return "Checking GitHub Releases..."
         }
         if let errorMessage = appUpdateChecker.errorMessage {
             return errorMessage

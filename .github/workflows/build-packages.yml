@@ -68,6 +68,12 @@ jobs:
           sparse-checkout: |
             /ios/
 
+      - name: Inject CI commit SHA into Info.plist
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          /usr/libexec/PlistBuddy -c "Set :VercelticsGitCommitSHA ${SHORT_SHA}" ios/verceltics-Info.plist || \
+          /usr/libexec/PlistBuddy -c "Add :VercelticsGitCommitSHA string ${SHORT_SHA}" ios/verceltics-Info.plist
+
       - name: Build unsigned iOS app
         run: |
           xcodebuild \

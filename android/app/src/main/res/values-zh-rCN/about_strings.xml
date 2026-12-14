@@ -19,7 +19,7 @@
 
     <string name="about_updates_not_configured">版本 %1$s · 检查更新不可用</string>
     <string name="about_check_updates">检查更新</string>
-    <string name="about_checking_updates">正在检查 Google Play…</string>
+    <string name="about_checking_updates">正在检查 GitHub 预览版…</string>
     <string name="about_update_available">有可用更新</string>
     <string name="about_update_failed">检查更新失败</string>
     <string name="about_version_format">版本 %1$s</string>

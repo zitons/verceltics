@@ -64,6 +64,17 @@ android {
             "GOOGLE_OAUTH_REDIRECT_SCHEME",
             googleOAuthRedirectScheme.asBuildConfigString(),
         )
+        val gitCommitSha = providers.environmentVariable("GITHUB_SHA")
+            .orNull
+            ?.trim()
+            ?.take(7)
+            ?.takeIf(String::isNotEmpty)
+            ?: ""
+        buildConfigField(
+            "String",
+            "GIT_COMMIT_SHA",
+            gitCommitSha.asBuildConfigString(),
+        )
         manifestPlaceholders["googleOAuthRedirectScheme"] = googleOAuthRedirectScheme
         // Release uses @string/app_name; debug overrides it to "Verceltics Debug".
         manifestPlaceholders["launcherAppName"] = "@string/app_name"
