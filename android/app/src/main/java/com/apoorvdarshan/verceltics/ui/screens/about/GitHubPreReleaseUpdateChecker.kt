@@ -5,10 +5,6 @@ import com.apoorvdarshan.verceltics.data.network.ProviderHttpsRequest
 import com.apoorvdarshan.verceltics.data.network.ProviderHttpsTransport
 import com.apoorvdarshan.verceltics.data.network.ProviderJsonParser
 import com.apoorvdarshan.verceltics.data.network.SecureProviderHttpsTransport
-import com.apoorvdarshan.verceltics.data.network.arrayValue
-import com.apoorvdarshan.verceltics.data.network.booleanValue
-import com.apoorvdarshan.verceltics.data.network.get
-import com.apoorvdarshan.verceltics.data.network.stringValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
