@@ -37,4 +37,8 @@
     <string name="deployment_confirm_delete_message">将从 Vercel 永久移除该部署记录。</string>
     <string name="deployment_confirm_delete_action">删除部署</string>
     <string name="deployment_keep">保留部署</string>
+    <string name="account_menu_add_vercel">添加 Vercel 账号</string>
+    <string name="account_menu_remove_current">移除当前账号</string>
+    <string name="account_menu_remove_all">移除所有 Vercel 账号</string>
+    <string name="account_menu_connect_provider">连接 %1$s</string>
 </resources>

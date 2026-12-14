@@ -63,6 +63,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -236,7 +238,7 @@ internal fun VercelAccountMenuSection(
             .defaultMinSize(minHeight = 52.dp)
             .testTag("workspace.hosting.accountMenu.addVercel"),
         enabled = enabled,
-        text = { Text("Add Vercel account") },
+        text = { Text(stringResource(R.string.account_menu_add_vercel)) },
         leadingIcon = {
             Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         },
@@ -265,7 +267,7 @@ internal fun VercelAccountRemovalMenuItems(
             .background(MaterialTheme.colorScheme.error.copy(alpha = 0.08f))
             .testTag("workspace.hosting.accountMenu.removeCurrent"),
         enabled = enabled,
-        text = { Text("Remove current account") },
+        text = { Text(stringResource(R.string.account_menu_remove_current)) },
         leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null) },
         colors = MenuDefaults.itemColors(
             textColor = MaterialTheme.colorScheme.error,
@@ -284,7 +286,7 @@ internal fun VercelAccountRemovalMenuItems(
                 .background(MaterialTheme.colorScheme.error.copy(alpha = 0.08f))
                 .testTag("workspace.hosting.accountMenu.removeAll"),
             enabled = enabled,
-            text = { Text("Remove all Vercel accounts") },
+            text = { Text(stringResource(R.string.account_menu_remove_all)) },
             leadingIcon = { Icon(Icons.Rounded.DeleteForever, contentDescription = null) },
             colors = MenuDefaults.itemColors(
                 textColor = MaterialTheme.colorScheme.error,

@@ -37,4 +37,8 @@
     <string name="deployment_confirm_delete_message">Permanently removes this deployment from Vercel.</string>
     <string name="deployment_confirm_delete_action">DELETE DEPLOYMENT</string>
     <string name="deployment_keep">KEEP DEPLOYMENT</string>
+    <string name="account_menu_add_vercel">Add Vercel account</string>
+    <string name="account_menu_remove_current">Remove current account</string>
+    <string name="account_menu_remove_all">Remove all Vercel accounts</string>
+    <string name="account_menu_connect_provider">Connect %1$s</string>
 </resources>

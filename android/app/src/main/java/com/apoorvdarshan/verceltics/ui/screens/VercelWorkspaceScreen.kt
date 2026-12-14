@@ -62,6 +62,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -685,10 +687,9 @@ private fun ConnectedVercelWorkspace(
                             },
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        // Connected hosting platforms first, then the ones still to connect.
+                        // Only Cloudflare is exposed alongside Vercel.
                         IntegrationCatalog.providers(Workspace.HOSTING)
-                            .filter { it.id != "vercel" }
-                            .sortedBy { it.id !in connectedProviderIds }
+                            .filter { it.id == "cloudflare" }
                             .forEach { provider ->
                                 DropdownMenuItem(
                                     modifier = Modifier.testTag(
@@ -699,7 +700,7 @@ private fun ConnectedVercelWorkspace(
                                             if (provider.id in connectedProviderIds) {
                                                 provider.displayName
                                             } else {
-                                                "Connect ${provider.displayName}"
+                                                stringResource(R.string.account_menu_connect_provider, provider.displayName)
                                             },
                                         )
                                     },

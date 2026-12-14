@@ -551,62 +551,15 @@ fun VercelticsApp(
                                 onConnectProvider = { providerId = it.id },
                                 connectedProviderIds = buildSet {
                                     if (cloudflareState.isConnected) add(CLOUDFLARE_PROVIDER_ID)
-                                    if (netlifyState.isConnected) add(NETLIFY_PROVIDER_ID)
-                                    addAll(connectedHostingProviderIds)
                                 },
-                                connectedProviderContent = if (
-                                    netlifyState.isConnected || cloudflareState.isConnected ||
-                                    connectedHostingProviderIds.isNotEmpty()
-                                ) {
+                                connectedProviderContent = if (cloudflareState.isConnected) {
                                     {
                                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                            if (cloudflareState.isConnected) {
-                                                CloudflareConnectionCard(
-                                                    state = cloudflareState,
-                                                    onClick = { providerId = CLOUDFLARE_PROVIDER_ID },
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                )
-                                            }
-                                            if (netlifyState.isConnected) {
-                                                NetlifyConnectionCard(
-                                                    state = netlifyState,
-                                                    onClick = { providerId = NETLIFY_PROVIDER_ID },
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                )
-                                            }
-                                            if (hostingState != null && connectedHostingProviderIds.isNotEmpty()) {
-                                                HostingProviderConnectionCards(
-                                                    state = hostingState,
-                                                    onOpenProvider = { providerId = it },
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                )
-                                            }
-                                            if (connectionState.status != VercelConnectionStatus.DISCONNECTED) {
-                                                if (!cloudflareState.isConnected) {
-                                                    ThemedActionButton(
-                                                        text = "CONNECT CLOUDFLARE",
-                                                        onClick = {
-                                                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                                                            providerId = CLOUDFLARE_PROVIDER_ID
-                                                        },
-                                                        tone = ThemedActionTone.NEUTRAL,
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        testTag = "workspace.hosting.connectCloudflare",
-                                                    )
-                                                }
-                                                if (!netlifyState.isConnected) {
-                                                    ThemedActionButton(
-                                                        text = "CONNECT NETLIFY",
-                                                        onClick = {
-                                                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                                                            providerId = NETLIFY_PROVIDER_ID
-                                                        },
-                                                        tone = ThemedActionTone.NEUTRAL,
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        testTag = "workspace.hosting.connectNetlify",
-                                                    )
-                                                }
-                                            }
+                                            CloudflareConnectionCard(
+                                                state = cloudflareState,
+                                                onClick = { providerId = CLOUDFLARE_PROVIDER_ID },
+                                                modifier = Modifier.fillMaxWidth(),
+                                            )
                                         }
                                     }
                                 } else {
