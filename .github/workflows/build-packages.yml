@@ -3,14 +3,18 @@ name: Build Packages
 # Build installable Android APK and unsigned iOS IPA artifacts on every commit.
 on:
   push:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-packages-${{ github.ref }}-${{ github.run_id }}
-  cancel-in-progress: false
+  group: build-packages-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-android-apk:
@@ -42,7 +46,7 @@ jobs:
 
       - name: Build Debug & unsigned Release APKs
         working-directory: android
-        run: ./gradlew :app:assembleDebug :app:assembleRelease
+        run: ./gradlew :app:assembleDebug :app:assembleRelease --parallel --build-cache
 
       - name: Upload Android APK artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -52,7 +56,7 @@ jobs:
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
   build-ios-ipa:
     runs-on: xcode-27
@@ -100,7 +104,7 @@ jobs:
           name: verceltics-ios-ipa-${{ github.sha }}
           path: build/verceltics-ios-unsigned.ipa
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
   publish-prerelease:
     needs: [build-android-apk, build-ios-ipa]
@@ -110,13 +114,13 @@ jobs:
       contents: write
     steps:
       - name: Download Android APK artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: verceltics-android-apk-${{ github.sha }}
           path: release-assets/android
 
       - name: Download iOS IPA artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: verceltics-ios-ipa-${{ github.sha }}
           path: release-assets/ios
@@ -152,3 +156,13 @@ jobs:
               release-assets/upload/verceltics-android-release-unsigned.apk \
               release-assets/upload/verceltics-ios-unsigned.ipa
           fi
+
+      - name: Keep only latest 5 preview releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          OLD_TAGS=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName,isPrerelease,createdAt \
+            --jq '[.[] | select(.isPrerelease and (.tagName | startswith("preview-")))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName')
+          for old_tag in $OLD_TAGS; do
+            gh release delete "$old_tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          done
