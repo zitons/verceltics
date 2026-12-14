@@ -95,3 +95,53 @@ jobs:
           path: build/verceltics-ios-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
+
+  publish-prerelease:
+    needs: [build-android-apk, build-ios-ipa]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download Android APK artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: verceltics-android-apk-${{ github.sha }}
+          path: release-assets/android
+
+      - name: Download iOS IPA artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: verceltics-ios-ipa-${{ github.sha }}
+          path: release-assets/ios
+
+      - name: Prepare Release assets
+        run: |
+          mkdir -p release-assets/upload
+          find release-assets/android -name "app-debug.apk" -exec cp {} release-assets/upload/verceltics-android-debug.apk \;
+          find release-assets/android -name "app-release-unsigned.apk" -exec cp {} release-assets/upload/verceltics-android-release-unsigned.apk \;
+          find release-assets/ios -name "verceltics-ios-unsigned.ipa" -exec cp {} release-assets/upload/verceltics-ios-unsigned.ipa \;
+          ls -lh release-assets/upload
+
+      - name: Publish GitHub Pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          TAG="preview-${SHORT_SHA}"
+          TITLE="Preview (${GITHUB_REF_NAME} @ ${SHORT_SHA})"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" --clobber \
+              release-assets/upload/verceltics-android-debug.apk \
+              release-assets/upload/verceltics-android-release-unsigned.apk \
+              release-assets/upload/verceltics-ios-unsigned.ipa
+          else
+            gh release create "$TAG" \
+              --target "$GITHUB_SHA" \
+              --title "$TITLE" \
+              --notes "Automated preview build for commit \`${GITHUB_SHA}\` on branch \`${GITHUB_REF_NAME}\`." \
+              --prerelease \
+              release-assets/upload/verceltics-android-debug.apk \
+              release-assets/upload/verceltics-android-release-unsigned.apk \
+              release-assets/upload/verceltics-ios-unsigned.ipa
+          fi
