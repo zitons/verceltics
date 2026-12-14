@@ -130,13 +130,14 @@ jobs:
           SHORT_SHA="${GITHUB_SHA::7}"
           TAG="preview-${SHORT_SHA}"
           TITLE="Preview (${GITHUB_REF_NAME} @ ${SHORT_SHA})"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" --clobber \
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
               release-assets/upload/verceltics-android-debug.apk \
               release-assets/upload/verceltics-android-release-unsigned.apk \
               release-assets/upload/verceltics-ios-unsigned.ipa
           else
             gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --title "$TITLE" \
               --notes "Automated preview build for commit \`${GITHUB_SHA}\` on branch \`${GITHUB_REF_NAME}\`." \
