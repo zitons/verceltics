@@ -465,11 +465,11 @@ struct DeploymentDetailView: View {
     private var confirmationTitle: String {
         switch pendingAction {
         case .redeploy:
-            return "Redeploy \(project.name)?"
+            return String(localized: "Redeploy \(project.name)?")
         case .cancel:
-            return "Cancel this deployment?"
+            return String(localized: "Cancel this deployment?")
         case .delete:
-            return "Delete this deployment?"
+            return String(localized: "Delete this deployment?")
         case nil:
             return ""
         }
@@ -478,11 +478,11 @@ struct DeploymentDetailView: View {
     private var confirmationMessage: String {
         switch pendingAction {
         case .redeploy:
-            return "Creates a new deployment from this deployment's source and configuration."
+            return String(localized: "Creates a new deployment from this deployment's source and configuration.")
         case .cancel:
-            return "Stops the in-progress build for this deployment."
+            return String(localized: "Stops the in-progress build for this deployment.")
         case .delete:
-            return "Permanently removes this deployment from Vercel."
+            return String(localized: "Permanently removes this deployment from Vercel.")
         case nil:
             return ""
         }
@@ -550,7 +550,7 @@ struct DeploymentDetailView: View {
             HStack(spacing: 8) {
                 AppIconTile(icon: icon, tint: AppTheme.signal, size: 28)
 
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.textPrimary)
 
@@ -574,7 +574,7 @@ struct DeploymentDetailView: View {
                 .frame(width: 18)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(AppTheme.textSecondary)
                     .textCase(.uppercase)
@@ -633,7 +633,7 @@ struct DeploymentDetailView: View {
             HStack(spacing: 7) {
                 Image(systemName: icon)
                     .font(.system(size: 10, weight: .semibold))
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.system(size: 13, weight: .bold))
             }
             .foregroundStyle(AppTheme.textPrimary)
@@ -661,7 +661,7 @@ struct DeploymentDetailView: View {
                     Image(systemName: icon)
                         .font(.system(size: 10, weight: .semibold))
                 }
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.system(size: 13, weight: .bold))
             }
             .foregroundStyle(tint)

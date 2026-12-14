@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_brand">Verceltics</string>
+    <string name="onboarding_open_source">开源项目</string>
+    <string name="onboarding_headline">随时掌控你的服务栈，合上电脑也能看。</string>
+    <string name="onboarding_body">在一个原生 Android 工作台中管理托管平台、部署与分析数据。</string>
+    <string name="onboarding_privacy">凭据通过 Android Keystore 加密保存在本机，请求直连服务商 API。</string>
+    <string name="onboarding_no_account">无需注册 Verceltics 账号。</string>
+    <string name="onboarding_continue">选择要连接的服务</string>
+    <string name="onboarding_continue_compact">连接服务</string>
+
+    <string name="onboarding_catalog_title">支持的服务栈</string>
+    <string name="onboarding_integration_count">%1$d 项集成</string>
+    <string name="onboarding_lane_hosting">托管平台</string>
+    <string name="onboarding_lane_domains">域名服务</string>
+    <string name="onboarding_lane_sites">站点服务</string>
+    <string name="onboarding_lane_description">%1$s，%2$d 项集成：%3$s</string>
+
+    <string name="onboarding_connect_title">连接你的第一个服务</string>
+    <string name="onboarding_connect_subtitle">选择一个服务商开始使用，后续可随时添加更多。</string>
+    <string name="onboarding_sample_data">体验示例数据</string>
+    <string name="onboarding_loading">正在加载工作台</string>
+</resources>

@@ -360,7 +360,7 @@ struct AppSectionHeader: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(title.uppercased())
+            Text(String(localized: String.LocalizationValue(title)).uppercased())
                 .font(.caption2.weight(.semibold))
                 .tracking(1.1)
                 .foregroundStyle(AppTheme.textSecondary)
@@ -389,15 +389,15 @@ struct AppFeedbackBanner: View {
         HStack(alignment: .top, spacing: 12) {
             AppIconTile(icon: icon, tint: tint, size: 34)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.textPrimary)
-                Text(message)
+                Text(LocalizedStringKey(message))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let actionTitle, let action {
-                    Button(actionTitle, action: action)
+                    Button(LocalizedStringKey(actionTitle), action: action)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(tint)
                         .frame(minHeight: 44, alignment: .leading)
@@ -423,17 +423,17 @@ struct AppEmptyState: View {
         VStack(spacing: 16) {
             AppIconTile(icon: icon, size: 50)
             VStack(spacing: 6) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(AppTheme.textPrimary)
-                Text(message)
+                Text(LocalizedStringKey(message))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let actionTitle, let action {
-                Button(actionTitle, action: action)
+                Button(LocalizedStringKey(actionTitle), action: action)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 18)

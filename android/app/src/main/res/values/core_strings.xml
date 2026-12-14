@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_hosting">Hosting</string>
+    <string name="nav_registrars">Registrars</string>
+    <string name="nav_sites">Sites</string>
+    <string name="nav_about">About</string>
+
+    <string name="deployment_title">Deployment</string>
+    <string name="deployment_details">Details</string>
+    <string name="deployment_build_events">Build Events</string>
+    <string name="deployment_loading_events">Loading events</string>
+    <string name="deployment_no_events">No build events returned</string>
+    <string name="deployment_event_refresh_failed">Event refresh failed</string>
+    <string name="deployment_retry">Retry</string>
+    <string name="deployment_open">Open</string>
+    <string name="deployment_inspect">Inspect</string>
+    <string name="deployment_redeploy">Redeploy</string>
+    <string name="deployment_cancel">Cancel</string>
+    <string name="deployment_delete">Delete</string>
+    <string name="deployment_action_failed">Action failed</string>
+    <string name="deployment_action_done">Done</string>
+    <string name="deployment_target">Target</string>
+    <string name="deployment_created">Created</string>
+    <string name="deployment_creator">Creator</string>
+    <string name="deployment_repository">Repository</string>
+    <string name="deployment_branch">Branch</string>
+    <string name="deployment_commit">Commit</string>
+    <string name="deployment_message">Message</string>
+    <string name="deployment_unknown">Unknown</string>
+    <string name="deployment_confirm_redeploy_title">Redeploy %1$s?</string>
+    <string name="deployment_confirm_redeploy_message">Creates a new deployment from this deployment\'s source and configuration.</string>
+    <string name="deployment_confirm_redeploy_action">REDEPLOY</string>
+    <string name="deployment_confirm_cancel_title">Cancel this deployment?</string>
+    <string name="deployment_confirm_cancel_message">Stops the in-progress build for this deployment.</string>
+    <string name="deployment_confirm_cancel_action">CANCEL DEPLOYMENT</string>
+    <string name="deployment_confirm_delete_title">Delete this deployment?</string>
+    <string name="deployment_confirm_delete_message">Permanently removes this deployment from Vercel.</string>
+    <string name="deployment_confirm_delete_action">DELETE DEPLOYMENT</string>
+    <string name="deployment_keep">KEEP DEPLOYMENT</string>
+</resources>

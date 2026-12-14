@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_hosting">托管平台</string>
+    <string name="nav_registrars">域名</string>
+    <string name="nav_sites">站点</string>
+    <string name="nav_about">关于</string>
+
+    <string name="deployment_title">部署详情</string>
+    <string name="deployment_details">详细信息</string>
+    <string name="deployment_build_events">构建日志</string>
+    <string name="deployment_loading_events">正在加载日志</string>
+    <string name="deployment_no_events">暂无构建日志</string>
+    <string name="deployment_event_refresh_failed">日志刷新失败</string>
+    <string name="deployment_retry">重试</string>
+    <string name="deployment_open">打开</string>
+    <string name="deployment_inspect">检查</string>
+    <string name="deployment_redeploy">重新部署</string>
+    <string name="deployment_cancel">取消部署</string>
+    <string name="deployment_delete">删除</string>
+    <string name="deployment_action_failed">操作失败</string>
+    <string name="deployment_action_done">已完成</string>
+    <string name="deployment_target">目标环境</string>
+    <string name="deployment_created">创建时间</string>
+    <string name="deployment_creator">创建者</string>
+    <string name="deployment_repository">代码仓库</string>
+    <string name="deployment_branch">分支</string>
+    <string name="deployment_commit">提交</string>
+    <string name="deployment_message">提交信息</string>
+    <string name="deployment_unknown">未知</string>
+    <string name="deployment_confirm_redeploy_title">重新部署 %1$s？</string>
+    <string name="deployment_confirm_redeploy_message">将基于当前部署的源码与配置创建一个新的部署。</string>
+    <string name="deployment_confirm_redeploy_action">重新部署</string>
+    <string name="deployment_confirm_cancel_title">取消此次部署？</string>
+    <string name="deployment_confirm_cancel_message">将停止当前正在进行的构建任务。</string>
+    <string name="deployment_confirm_cancel_action">取消部署</string>
+    <string name="deployment_confirm_delete_title">删除此次部署？</string>
+    <string name="deployment_confirm_delete_message">将从 Vercel 永久移除该部署记录。</string>
+    <string name="deployment_confirm_delete_action">删除部署</string>
+    <string name="deployment_keep">保留部署</string>
+</resources>

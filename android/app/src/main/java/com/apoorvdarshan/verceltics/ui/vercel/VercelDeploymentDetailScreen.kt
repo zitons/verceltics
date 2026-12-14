@@ -52,6 +52,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -117,7 +119,7 @@ fun VercelDeploymentDetailScreen(
             .testTag("workspace.hosting.deployment"),
     ) {
         AppToolbar(
-            title = "Deployment",
+            title = stringResource(R.string.deployment_title),
             leading = {
                 AppToolbarAction(
                     onClick = {
@@ -234,21 +236,21 @@ fun VercelDeploymentDetailScreen(
     pendingAction?.let { action ->
         val (title, message, confirmText, confirmTone) = when (action) {
             DeploymentPendingAction.REDEPLOY -> Quadruple(
-                "Redeploy ${project.name}?",
-                "Creates a new deployment from this deployment's source and configuration.",
-                "REDEPLOY",
+                stringResource(R.string.deployment_confirm_redeploy_title, project.name),
+                stringResource(R.string.deployment_confirm_redeploy_message),
+                stringResource(R.string.deployment_confirm_redeploy_action),
                 ThemedActionTone.PRIMARY,
             )
             DeploymentPendingAction.CANCEL -> Quadruple(
-                "Cancel this deployment?",
-                "Stops the in-progress build for this deployment.",
-                "CANCEL DEPLOYMENT",
+                stringResource(R.string.deployment_confirm_cancel_title),
+                stringResource(R.string.deployment_confirm_cancel_message),
+                stringResource(R.string.deployment_confirm_cancel_action),
                 ThemedActionTone.DESTRUCTIVE,
             )
             DeploymentPendingAction.DELETE -> Quadruple(
-                "Delete this deployment?",
-                "Permanently removes this deployment from Vercel.",
-                "DELETE DEPLOYMENT",
+                stringResource(R.string.deployment_confirm_delete_title),
+                stringResource(R.string.deployment_confirm_delete_message),
+                stringResource(R.string.deployment_confirm_delete_action),
                 ThemedActionTone.DESTRUCTIVE,
             )
         }
@@ -258,7 +260,7 @@ fun VercelDeploymentDetailScreen(
             message = message,
             confirmText = confirmText,
             confirmTone = confirmTone,
-            dismissText = "KEEP DEPLOYMENT",
+            dismissText = stringResource(R.string.deployment_keep),
             onConfirm = {
                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 pendingAction = null
@@ -282,7 +284,7 @@ private fun DeploymentEvents(
     modifier: Modifier = Modifier,
 ) {
     VercelInfoPanel(
-        title = "Build Events",
+        title = stringResource(R.string.deployment_build_events),
         icon = Icons.Rounded.Terminal,
         modifier = modifier,
         testTag = "workspace.hosting.deployment.events",
@@ -297,7 +299,7 @@ private fun DeploymentEvents(
             ) {
                 CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                 Text(
-                    "Loading events",
+                    stringResource(R.string.deployment_loading_events),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -323,10 +325,10 @@ private fun DeploymentEvents(
             else -> {
                 if (state.error != null) {
                     VercelFeedbackBanner(
-                        title = "Event refresh failed",
+                        title = stringResource(R.string.deployment_event_refresh_failed),
                         message = "${state.error} Showing the last successful result.",
                         tint = vercelWarningColor(),
-                        actionTitle = "Retry",
+                        actionTitle = stringResource(R.string.deployment_retry),
                         onAction = onRefresh,
                         modifier = Modifier.padding(12.dp),
                         testTag = "workspace.hosting.deployment.events.retry",
@@ -334,7 +336,7 @@ private fun DeploymentEvents(
                 }
                 if (state.events.isEmpty()) {
                     Text(
-                        "No build events returned",
+                        stringResource(R.string.deployment_no_events),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 30.dp),
@@ -395,12 +397,12 @@ private fun DeploymentHeader(
             if (openUrl != null || inspectUrl != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     openUrl?.let {
-                        DeploymentLinkButton("Open", Icons.AutoMirrored.Rounded.OpenInNew, "workspace.hosting.deployment.open") {
+                        DeploymentLinkButton(stringResource(R.string.deployment_open), Icons.AutoMirrored.Rounded.OpenInNew, "workspace.hosting.deployment.open") {
                             onOpenUrl(it)
                         }
                     }
                     inspectUrl?.let {
-                        DeploymentLinkButton("Inspect", Icons.Rounded.Search, "workspace.hosting.deployment.inspect") {
+                        DeploymentLinkButton(stringResource(R.string.deployment_inspect), Icons.Rounded.Search, "workspace.hosting.deployment.inspect") {
                             onOpenUrl(it)
                         }
                     }
@@ -413,7 +415,7 @@ private fun DeploymentHeader(
                 ) {
                     onRequestRedeploy?.let { onClick ->
                         DeploymentActionButton(
-                            title = "Redeploy",
+                            title = stringResource(R.string.deployment_redeploy),
                             icon = Icons.Rounded.Refresh,
                             enabled = !state.isMutating,
                             tint = MaterialTheme.colorScheme.onSurface,
@@ -423,7 +425,7 @@ private fun DeploymentHeader(
                     }
                     onRequestCancel?.let { onClick ->
                         DeploymentActionButton(
-                            title = "Cancel",
+                            title = stringResource(R.string.deployment_cancel),
                             icon = Icons.Rounded.Close,
                             enabled = !state.isMutating,
                             tint = vercelWarningColor(),
@@ -433,7 +435,7 @@ private fun DeploymentHeader(
                     }
                     onRequestDelete?.let { onClick ->
                         DeploymentActionButton(
-                            title = "Delete",
+                            title = stringResource(R.string.deployment_delete),
                             icon = Icons.Rounded.Delete,
                             enabled = !state.isMutating,
                             tint = MaterialTheme.colorScheme.error,
@@ -445,7 +447,7 @@ private fun DeploymentHeader(
             }
             state.actionError?.let { error ->
                 VercelFeedbackBanner(
-                    title = "Action failed",
+                    title = stringResource(R.string.deployment_action_failed),
                     message = error,
                     tint = MaterialTheme.colorScheme.error,
                     testTag = "workspace.hosting.deployment.actionError",
@@ -453,7 +455,7 @@ private fun DeploymentHeader(
             }
             state.actionMessage?.let { message ->
                 VercelFeedbackBanner(
-                    title = "Done",
+                    title = stringResource(R.string.deployment_action_done),
                     message = message,
                     icon = Icons.Rounded.CheckCircle,
                     tint = MaterialTheme.colorScheme.tertiary,
@@ -527,22 +529,22 @@ private fun DeploymentLinkButton(title: String, icon: ImageVector, testTag: Stri
 @Composable
 private fun DeploymentDetails(deployment: VercelDeploymentUi, modifier: Modifier = Modifier) {
     VercelInfoPanel(
-        title = "Details",
+        title = stringResource(R.string.deployment_details),
         icon = Icons.Rounded.Inventory2,
         modifier = modifier,
         testTag = "workspace.hosting.deployment.details",
     ) {
-        VercelDetailRow(Icons.Rounded.TrackChanges, "Target", deployment.target)
+        VercelDetailRow(Icons.Rounded.TrackChanges, stringResource(R.string.deployment_target), deployment.target)
         VercelDetailRow(
             Icons.Rounded.Schedule,
-            "Created",
-            deployment.createdAtMillis?.let { vercelRelativeTime(it) } ?: "Unknown",
+            stringResource(R.string.deployment_created),
+            deployment.createdAtMillis?.let { vercelRelativeTime(it) } ?: stringResource(R.string.deployment_unknown),
         )
-        deployment.creator?.let { VercelDetailRow(Icons.Rounded.Person, "Creator", it) }
-        deployment.repository?.let { VercelDetailRow(Icons.Rounded.Code, "Repository", it) }
-        deployment.branch?.let { VercelDetailRow(Icons.AutoMirrored.Rounded.CallSplit, "Branch", it) }
-        shortVercelSha(deployment.commitSha, length = 12)?.let { VercelDetailRow(Icons.Rounded.Numbers, "Commit", it) }
-        deployment.commitMessage?.let { VercelDetailRow(Icons.Rounded.ChatBubble, "Message", it) }
+        deployment.creator?.let { VercelDetailRow(Icons.Rounded.Person, stringResource(R.string.deployment_creator), it) }
+        deployment.repository?.let { VercelDetailRow(Icons.Rounded.Code, stringResource(R.string.deployment_repository), it) }
+        deployment.branch?.let { VercelDetailRow(Icons.AutoMirrored.Rounded.CallSplit, stringResource(R.string.deployment_branch), it) }
+        shortVercelSha(deployment.commitSha, length = 12)?.let { VercelDetailRow(Icons.Rounded.Numbers, stringResource(R.string.deployment_commit), it) }
+        deployment.commitMessage?.let { VercelDetailRow(Icons.Rounded.ChatBubble, stringResource(R.string.deployment_message), it) }
     }
 }
 

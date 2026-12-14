@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">关于</string>
+
+    <string name="about_section_app">应用</string>
+    <string name="about_section_appearance">外观</string>
+    <string name="about_section_links">链接</string>
+    <string name="about_section_help">帮助</string>
+    <string name="about_section_support">支持项目</string>
+    <string name="about_section_legal">法律信息</string>
+
+    <string name="about_color_mode">颜色模式</string>
+    <string name="about_appearance_system">跟随系统</string>
+    <string name="about_appearance_light">浅色</string>
+    <string name="about_appearance_dark">深色</string>
+    <string name="about_appearance_system_explanation">自动匹配设备系统外观。</string>
+    <string name="about_appearance_light_explanation">在此设备上保持浅色界面。</string>
+    <string name="about_appearance_dark_explanation">在此设备上保持深色界面。</string>
+
+    <string name="about_updates_not_configured">版本 %1$s · 检查更新不可用</string>
+    <string name="about_check_updates">检查更新</string>
+    <string name="about_checking_updates">正在检查 Google Play…</string>
+    <string name="about_update_available">有可用更新</string>
+    <string name="about_update_failed">检查更新失败</string>
+    <string name="about_version_format">版本 %1$s</string>
+    <string name="about_version_current">当前版本 %1$s 已是最新</string>
+    <string name="about_version_ready">版本 %1$s 已准备就绪</string>
+    <string name="about_update_ready_generic">有新版本可用 · 点击更新</string>
+    <string name="about_update_failed_detail">%1$s · 点击重试</string>
+
+    <string name="about_website">官方网站</string>
+    <string name="about_website_subtitle">verceltics.com</string>
+    <string name="about_source_code">源代码</string>
+    <string name="about_source_code_subtitle">github.com/apoorvdarshan/verceltics</string>
+    <string name="about_linkedin">关注 LinkedIn</string>
+    <string name="about_linkedin_subtitle">linkedin.com/showcase/verceltics</string>
+    <string name="about_x">关注 X</string>
+    <string name="about_x_subtitle">@apoorvdarshan</string>
+    <string name="about_instagram">关注 Instagram</string>
+    <string name="about_instagram_subtitle">@apoorvcodes</string>
+    <string name="about_discord">加入 Discord</string>
+    <string name="about_discord_subtitle">获取帮助与交流想法</string>
+
+    <string name="about_contact">联系作者</string>
+    <string name="about_contact_subtitle">ad13dtu@gmail.com</string>
+    <string name="about_report_issue">反馈问题</string>
+    <string name="about_request_feature">功能建议</string>
+    <string name="about_feedback_subtitle">选择 GitHub 或 Discord</string>
+    <string name="about_feedback_intro">选择提交反馈的渠道。</string>
+    <string name="about_feedback_close">关闭</string>
+    <string name="about_feedback_github">GitHub</string>
+    <string name="about_feedback_discord">Discord</string>
+    <string name="about_report_github_subtitle">问题反馈表单</string>
+    <string name="about_request_github_subtitle">功能建议表单</string>
+    <string name="about_feedback_github_account">需要 GitHub 账号</string>
+    <string name="about_feedback_discord_subtitle">无需 GitHub 账号</string>
+    <string name="about_report_discord_hint">在 Discord 的 #bug-reports-android 频道使用 /bug。</string>
+    <string name="about_request_discord_hint">在 Discord 的 #feature-requests 频道使用 /feature。</string>
+    <string name="about_feedback_public">反馈内容为公开可见。</string>
+
+    <string name="about_share">分享 Verceltics</string>
+    <string name="about_share_subtitle">向其他人推荐此应用</string>
+    <string name="about_share_message">Verceltics — 托管、部署与分析工作台。开源无广告。https://verceltics.com\n\nGoogle Play 下载：https://play.google.com/store/apps/details?id=com.apoorvdarshan.verceltics</string>
+    <string name="about_star_github">在 GitHub 上点星</string>
+    <string name="about_star_github_subtitle">打开 GitHub 仓库</string>
+    <string name="about_product_hunt">在 Product Hunt 上投票</string>
+    <string name="about_product_hunt_subtitle">producthunt.com/products/verceltics-2</string>
+    <string name="about_rate_app">为 Verceltics 评分</string>
+    <string name="about_rate_app_subtitle">无需离开应用即可点击评分</string>
+
+    <string name="about_privacy">隐私政策</string>
+    <string name="about_privacy_subtitle">verceltics.com/privacy</string>
+    <string name="about_terms">服务条款</string>
+    <string name="about_terms_subtitle">verceltics.com/terms</string>
+    <string name="about_license">开源协议</string>
+    <string name="about_license_subtitle">MIT License</string>
+
+    <string name="about_made_by">由 Apoorv Darshan 开发</string>
+    <string name="about_disclaimer">Verceltics 是一款独立应用，与任何受支持的托管平台或服务商无关联、授权或赞助关系。所有服务商名称与商标均归其各自所有者所有。</string>
+</resources>

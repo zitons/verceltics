@@ -65,6 +65,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -91,6 +93,15 @@ enum class AppNavigationDestination(
     REGISTRARS("registrars", "Registrars", "Registrars", Icons.Rounded.Language),
     SITES("sites", "Sites", "Sites", Icons.Rounded.QueryStats),
     ABOUT("about", "About", "About", Icons.Rounded.Info),
+    ;
+
+    @Composable
+    fun localizedLabel(): String = when (this) {
+        HOSTING -> stringResource(R.string.nav_hosting)
+        REGISTRARS -> stringResource(R.string.nav_registrars)
+        SITES -> stringResource(R.string.nav_sites)
+        ABOUT -> stringResource(R.string.nav_about)
+    }
 }
 
 private val visibleNavigationDestinations = listOf(
@@ -625,7 +636,7 @@ fun AppNavigationRail(
                 },
                 label = {
                     Text(
-                        text = destination.label,
+                        text = destination.localizedLabel(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
