@@ -63,6 +63,8 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalDensity
@@ -587,7 +589,7 @@ internal fun ConnectionCatalog(
     connectedProviderIds: Set<String>,
     onProviderSelected: (IntegrationProvider) -> Unit,
     modifier: Modifier = Modifier,
-    title: String = "Connect an integration",
+    title: String = stringResource(R.string.workspace_connect_integration),
     subtitle: String? = null,
     onDismiss: (() -> Unit)? = null,
     headerModifier: Modifier = Modifier,
@@ -677,7 +679,7 @@ internal fun ConnectionCatalog(
                 }
                 if (onDismiss != null) {
                     IconButton(onClick = onDismiss, modifier = Modifier.testTag("connection.catalog.close")) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close integration picker")
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.workspace_close_catalog_cd))
                     }
                 }
             }
@@ -692,7 +694,7 @@ internal fun ConnectionCatalog(
         ControlSearchField(
             value = query,
             onValueChange = { query = it },
-            placeholder = "Search ${selectedCategory.displayName.lowercase()}",
+            placeholder = stringResource(R.string.workspace_search_hosting),
             focusRequester = focusRequester,
             onSearch = { keyboard?.hide() },
             modifier = Modifier
@@ -735,7 +737,7 @@ internal fun ConnectionCatalog(
             if (visibleProviders.isEmpty()) {
                 item(key = "no-results") {
                     Text(
-                        text = "No ${selectedCategory.displayName.lowercase()} integrations match “$query”.",
+                        text = stringResource(R.string.workspace_no_integrations_match, query),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 4.dp, vertical = 12.dp),
@@ -759,6 +761,7 @@ private fun ConnectionProviderRow(
 ) {
     val haptic = LocalHapticFeedback.current
     val accent = Color(provider.accentColor)
+    val connectedStateLabel = stringResource(R.string.vercel_status_connected)
     Surface(
         onClick = {
             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -771,11 +774,11 @@ private fun ConnectionProviderRow(
             .semantics {
                 when {
                     !isSupported -> {
-                        contentDescription = "${provider.displayName}. Planned integration"
+                        contentDescription = provider.displayName
                     }
                     isConnected -> {
-                        contentDescription = "${provider.displayName}. Connected. Open integration"
-                        stateDescription = "Connected"
+                        contentDescription = "${provider.displayName}. $connectedStateLabel"
+                        stateDescription = connectedStateLabel
                     }
                 }
             },
@@ -799,9 +802,9 @@ private fun ConnectionProviderRow(
             Column(Modifier.weight(1f)) {
                 Text(
                     text = if (isConnected) {
-                        "Open ${provider.displayName}"
+                        stringResource(R.string.workspace_open_provider, provider.displayName)
                     } else {
-                        "Connect ${provider.displayName}"
+                        stringResource(R.string.workspace_connect_provider, provider.displayName)
                     },
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 2,
@@ -831,7 +834,7 @@ private fun ConnectionProviderRow(
                         tonalElevation = 0.dp,
                     ) {
                         Text(
-                            text = "CONNECTED",
+                            text = stringResource(R.string.workspace_connected_badge),
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = FontFamily.Monospace,
@@ -849,7 +852,7 @@ private fun ConnectionProviderRow(
             } else if (isSupported) {
                 Icon(
                     Icons.AutoMirrored.Rounded.ArrowForward,
-                    contentDescription = "Open ${provider.displayName} connection",
+                    contentDescription = stringResource(R.string.workspace_open_provider, provider.displayName),
                     modifier = Modifier.size(20.dp),
                 )
             } else {
@@ -861,7 +864,7 @@ private fun ConnectionProviderRow(
                     tonalElevation = 0.dp,
                 ) {
                     Text(
-                        text = "PLANNED",
+                        text = stringResource(R.string.workspace_planned_badge),
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = FontFamily.Monospace,
@@ -989,12 +992,13 @@ private data class WorkspaceEmptyCopy(
     val actionTitle: String,
 )
 
+@Composable
 private fun workspaceAdditionalConnectionCopy(workspace: Workspace): WorkspaceEmptyCopy =
     when (workspace) {
         Workspace.HOSTING -> WorkspaceEmptyCopy(
-            title = "Add another hosting account",
-            message = "Keep each provider in its own focused dashboard.",
-            actionTitle = "Connect another",
+            title = stringResource(R.string.workspace_add_another_hosting_title),
+            message = stringResource(R.string.workspace_add_another_hosting_message),
+            actionTitle = stringResource(R.string.workspace_connect_another),
         )
         Workspace.REGISTRARS -> WorkspaceEmptyCopy(
             title = "Add another registrar",

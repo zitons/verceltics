@@ -57,6 +57,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -156,6 +157,7 @@ fun VercelWorkspaceScreen(
     val deploymentState by vercelConnectionViewModel.deploymentState.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboard.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var selectedProjectId by rememberSaveable { mutableStateOf<String?>(null) }
     var isEditingProject by remember(selectedProjectId, state.activeAccountId) { mutableStateOf(false) }
@@ -236,7 +238,7 @@ fun VercelWorkspaceScreen(
                 keyboard?.show()
             } else if (state.status == VercelConnectionStatus.SAVED_UNAVAILABLE) {
                 unavailableSearchNotice =
-                    "Project search is unavailable while the saved Vercel dashboard is offline. Retry the connection first."
+                    context.getString(R.string.vercel_search_offline)
             }
         }
     }
@@ -383,7 +385,7 @@ fun VercelWorkspaceScreen(
             state.status == VercelConnectionStatus.SAVED_UNAVAILABLE -> SavedVercelUnavailableWorkspace(
                 account = state.savedAccount,
                 accounts = state.savedAccounts,
-                error = state.error ?: "The saved Vercel account could not be loaded.",
+                error = state.error ?: stringResource(R.string.vercel_saved_account_load_error),
                 searchNotice = unavailableSearchNotice,
                 isRefreshing = state.isBusy,
                 onRetry = vercelConnectionViewModel::refresh,
@@ -470,11 +472,12 @@ private fun SavedVercelUnavailableWorkspace(
     if (showDisconnectConfirmation) {
         ThemedAlertDialog(
             onDismissRequest = { showDisconnectConfirmation = false },
-            title = account?.let { "Remove ${it.displayName}?" } ?: "Remove saved Vercel account?",
-            message = "The encrypted token will be removed from this device only.",
-            confirmText = "REMOVE ACCOUNT",
+            title = account?.let { stringResource(R.string.vercel_remove_account_named_title, it.displayName) }
+                ?: stringResource(R.string.vercel_remove_account_title),
+            message = stringResource(R.string.vercel_remove_account_message),
+            confirmText = stringResource(R.string.vercel_remove_account_confirm),
             confirmTone = ThemedActionTone.DESTRUCTIVE,
-            dismissText = "KEEP ACCOUNT",
+            dismissText = stringResource(R.string.vercel_keep_account),
             onConfirm = {
                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 showDisconnectConfirmation = false
@@ -509,20 +512,20 @@ private fun SavedVercelUnavailableWorkspace(
                         modifier = Modifier.padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        StatusPill(text = "Saved securely", color = MaterialTheme.colorScheme.tertiary)
+                        StatusPill(text = stringResource(R.string.vercel_saved_securely), color = MaterialTheme.colorScheme.tertiary)
                         Text(
-                            account?.displayName ?: "Saved Vercel account",
+                            account?.displayName ?: stringResource(R.string.vercel_saved_account_title),
                             style = MaterialTheme.typography.headlineMedium,
                         )
                         Text(
-                            "The encrypted account is still on this device, but its live dashboard is unavailable. Adding another account will not overwrite it.",
+                            stringResource(R.string.vercel_saved_offline_message),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         HostingFeedbackBanner(error)
                         searchNotice?.let { message -> HostingWarningBanner(message) }
                         val retry: @Composable (Modifier) -> Unit = { buttonModifier ->
                             ThemedActionButton(
-                                text = if (isRefreshing) "RETRYING…" else "RETRY",
+                                text = stringResource(if (isRefreshing) R.string.vercel_retrying else R.string.vercel_retry),
                                 enabled = !isRefreshing,
                                 isBusy = isRefreshing,
                                 onClick = {
@@ -534,7 +537,7 @@ private fun SavedVercelUnavailableWorkspace(
                         }
                         val remove: @Composable (Modifier) -> Unit = { buttonModifier ->
                             ThemedActionButton(
-                                text = "REMOVE",
+                                text = stringResource(R.string.vercel_remove),
                                 enabled = !isRefreshing,
                                 tone = ThemedActionTone.DESTRUCTIVE,
                                 onClick = {
@@ -557,7 +560,7 @@ private fun SavedVercelUnavailableWorkspace(
                             }
                         }
                         ThemedActionButton(
-                            text = "ADD ANOTHER ACCOUNT",
+                            text = stringResource(R.string.vercel_add_another_account),
                             enabled = !isRefreshing,
                             tone = ThemedActionTone.NEUTRAL,
                             onClick = {
@@ -625,7 +628,7 @@ private fun ConnectedVercelWorkspace(
             .testTag("workspace.hosting.connected"),
     ) {
         AppToolbar(
-            title = "Hosting",
+            title = stringResource(R.string.vercel_hosting_title),
             leading = {
                 Box {
                     AppToolbarAction(
@@ -636,11 +639,12 @@ private fun ConnectedVercelWorkspace(
                         },
                         testTag = "workspace.hosting.account",
                     ) {
+                        val switchAccountCd = stringResource(R.string.vercel_switch_account_cd)
                         Row(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .semantics {
-                                    contentDescription = "Switch connected hosting account"
+                                    contentDescription = switchAccountCd
                                     stateDescription = activeAccount.displayName
                                     role = Role.Button
                                 },
@@ -739,7 +743,7 @@ private fun ConnectedVercelWorkspace(
                     if (isBusy) {
                         CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                     } else {
-                        Icon(Icons.Rounded.Refresh, "Refresh hosting projects", Modifier.size(22.dp))
+                        Icon(Icons.Rounded.Refresh, stringResource(R.string.vercel_refresh_projects_cd), Modifier.size(22.dp))
                     }
                 }
             },
@@ -761,7 +765,7 @@ private fun ConnectedVercelWorkspace(
                 ControlSearchField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = "Search Vercel projects",
+                    placeholder = stringResource(R.string.vercel_search_projects_placeholder),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = metrics.horizontalPadding, vertical = 12.dp),
@@ -796,9 +800,15 @@ private fun ConnectedVercelWorkspace(
                             ProviderSummaryCard(
                                 provider = vercel,
                                 title = activeAccount.displayName,
-                                subtitle = activeAccount.email ?: "Vercel account",
-                                status = "Connected",
-                                detail = if (isLoadingAccount) "Loading projects" else "${dashboard.projects.size} projects",
+                                subtitle = activeAccount.email ?: stringResource(R.string.vercel_account_fallback),
+                                status = stringResource(R.string.vercel_status_connected),
+                                detail = if (isLoadingAccount) {
+                                    stringResource(R.string.vercel_loading_projects)
+                                } else if (dashboard.projects.size == 1) {
+                                    stringResource(R.string.vercel_projects_count_one)
+                                } else {
+                                    stringResource(R.string.vercel_projects_count, dashboard.projects.size)
+                                },
                                 testTag = "workspace.hosting.summary",
                             )
                         }
@@ -858,18 +868,18 @@ private fun LazyGridScope.projectListContent(
             if (failure != null) {
                 VercelEmptyState(
                     icon = Icons.Rounded.Warning,
-                    title = "Couldn’t load data",
+                    title = stringResource(R.string.vercel_could_not_load_data),
                     message = failure,
-                    actionTitle = "Try again",
+                    actionTitle = stringResource(R.string.vercel_try_again),
                     onAction = onRefresh,
                     testTag = "workspace.hosting.loadError",
                 )
             } else {
                 VercelEmptyState(
                     icon = Icons.Rounded.Folder,
-                    title = "No projects",
-                    message = "Create a Vercel project, then refresh this screen.",
-                    actionTitle = "Open Vercel",
+                    title = stringResource(R.string.vercel_no_projects),
+                    message = stringResource(R.string.vercel_no_projects_message),
+                    actionTitle = stringResource(R.string.vercel_open_vercel),
                     onAction = { onOpenUrl(VERCEL_NEW_PROJECT_URL) },
                     testTag = "workspace.hosting.noProjects",
                 )
@@ -881,10 +891,10 @@ private fun LazyGridScope.projectListContent(
     if (error != null) {
         fullWidthItem("error") {
             VercelFeedbackBanner(
-                title = "Couldn’t refresh projects",
+                title = stringResource(R.string.vercel_could_not_refresh_projects),
                 message = error,
                 tint = vercelWarningColor(),
-                actionTitle = "Try again",
+                actionTitle = stringResource(R.string.vercel_try_again),
                 onAction = onRefresh,
                 testTag = "workspace.hosting.refreshError",
             )
@@ -893,7 +903,7 @@ private fun LazyGridScope.projectListContent(
     dashboard.warning?.let { warning ->
         fullWidthItem("partial-warning") {
             VercelFeedbackBanner(
-                title = "Some project scopes did not load",
+                title = stringResource(R.string.vercel_partial_scopes_warning),
                 message = warning,
                 tint = vercelWarningColor(),
                 testTag = "workspace.hosting.partialWarning",
@@ -905,9 +915,9 @@ private fun LazyGridScope.projectListContent(
         fullWidthItem("no-match") {
             VercelEmptyState(
                 icon = Icons.Rounded.Search,
-                title = "No matches",
-                message = "Nothing in your projects matches “$query”.",
-                actionTitle = "Clear search",
+                title = stringResource(R.string.vercel_no_matches),
+                message = stringResource(R.string.vercel_no_matches_message, query),
+                actionTitle = stringResource(R.string.vercel_clear_search),
                 onAction = onClearSearch,
                 testTag = "workspace.hosting.noMatches",
             )
@@ -943,9 +953,9 @@ private fun ProjectsHeading(visible: Int, total: Int) {
         )
         if (useStackedLayout) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Projects", style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.vercel_projects_heading), style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    "$visible shown · $total total",
+                    stringResource(R.string.vercel_projects_shown_total, visible, total),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -956,7 +966,7 @@ private fun ProjectsHeading(visible: Int, total: Int) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Projects", style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.vercel_projects_heading), style = MaterialTheme.typography.headlineMedium)
                 Text(
                     "$visible/$total",
                     style = MaterialTheme.typography.labelMedium,
@@ -1008,12 +1018,13 @@ private fun HostingWarningBanner(message: String) {
 /** Shimmering search bar and project-card placeholders while the saved account restores. */
 @Composable
 private fun HostingLoadingScreen(modifier: Modifier = Modifier) {
+    val loadingCd = stringResource(R.string.vercel_loading_projects_cd)
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 18.dp, vertical = 12.dp)
             .testTag("workspace.hosting.loading")
-            .semantics { contentDescription = "Loading Vercel projects" },
+            .semantics { contentDescription = loadingCd },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SkeletonBlock(

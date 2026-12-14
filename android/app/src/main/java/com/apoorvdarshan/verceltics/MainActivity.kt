@@ -21,29 +21,16 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.apoorvdarshan.verceltics.ui.VercelConnectionViewModel
 import com.apoorvdarshan.verceltics.ui.VercelticsApp
-import com.apoorvdarshan.verceltics.ui.hosting.requiresSecureWindow
-import com.apoorvdarshan.verceltics.ui.registrar.RegistrarViewModel
-import com.apoorvdarshan.verceltics.ui.registrar.SampleRegistrarUiGateway
-import com.apoorvdarshan.verceltics.ui.registrar.requiresSecureWindow as registrarRequiresSecureWindow
-import com.apoorvdarshan.verceltics.ui.sites.SampleSiteServicesUiGateway
-import com.apoorvdarshan.verceltics.ui.sites.SiteServicesViewModel
-import com.apoorvdarshan.verceltics.ui.sites.requiresSecureWindow as siteServicesRequiresSecureWindow
-import com.apoorvdarshan.verceltics.ui.hosting.HostingProvidersViewModel
-import com.apoorvdarshan.verceltics.ui.hosting.SampleHostingProviderUiGateway
 import com.apoorvdarshan.verceltics.ui.cloudflare.CloudflareViewModel
-import com.apoorvdarshan.verceltics.ui.netlify.NetlifyViewModel
-import com.apoorvdarshan.verceltics.ui.pagespeed.PageSpeedViewModel
 import com.apoorvdarshan.verceltics.ui.screens.about.AboutDestination
 import com.apoorvdarshan.verceltics.ui.screens.about.AboutScreenAction
 import com.apoorvdarshan.verceltics.ui.screens.about.AboutScreenController
 import com.apoorvdarshan.verceltics.ui.screens.about.PlayInAppReviewLauncher
 import com.apoorvdarshan.verceltics.ui.screens.about.ReviewPrompter
 import com.apoorvdarshan.verceltics.ui.screens.about.SharedPreferencesReviewPromptStore
-import com.apoorvdarshan.verceltics.ui.searchconsole.SearchConsoleViewModel
 import com.apoorvdarshan.verceltics.ui.theme.VercelticsTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -53,58 +40,16 @@ class MainActivity : ComponentActivity() {
     private val vercelConnectionViewModel by viewModels<VercelConnectionViewModel> {
         VercelConnectionViewModel.Factory(vercelGateway)
     }
-    private val pageSpeedGateway
-        get() = (application as VercelticsApplication).pageSpeedGateway
-    private val pageSpeedViewModel by viewModels<PageSpeedViewModel> {
-        PageSpeedViewModel.Factory(pageSpeedGateway)
-    }
-    private val netlifyGateway
-        get() = (application as VercelticsApplication).netlifyGateway
-    private val netlifyViewModel by viewModels<NetlifyViewModel> {
-        NetlifyViewModel.Factory(netlifyGateway)
-    }
     private val cloudflareGateway
         get() = (application as VercelticsApplication).cloudflareGateway
     private val cloudflareViewModel by viewModels<CloudflareViewModel> {
         CloudflareViewModel.Factory(cloudflareGateway)
-    }
-    private val searchConsoleGateway
-        get() = (application as VercelticsApplication).searchConsoleGateway
-    private val searchConsoleViewModel by viewModels<SearchConsoleViewModel> {
-        SearchConsoleViewModel.Factory(searchConsoleGateway)
-    }
-    private val hostingViewModel by viewModels<HostingProvidersViewModel> {
-        HostingProvidersViewModel.Factory((application as VercelticsApplication).hostingGateway)
-    }
-    private val sampleHostingViewModel by lazy {
-        ViewModelProvider(this, HostingProvidersViewModel.Factory(SampleHostingProviderUiGateway))["sample.hosting", HostingProvidersViewModel::class.java]
-    }
-    private val registrarViewModel by viewModels<RegistrarViewModel> {
-        RegistrarViewModel.Factory((application as VercelticsApplication).registrarGateway)
-    }
-    private val sampleRegistrarViewModel by lazy {
-        ViewModelProvider(this, RegistrarViewModel.Factory(SampleRegistrarUiGateway))["sample.registrar", RegistrarViewModel::class.java]
-    }
-    private val siteServicesViewModel by viewModels<SiteServicesViewModel> {
-        SiteServicesViewModel.Factory((application as VercelticsApplication).siteServicesGateway)
-    }
-    private val sampleSiteServicesViewModel by lazy {
-        ViewModelProvider(this, SiteServicesViewModel.Factory(SampleSiteServicesUiGateway))["sample.siteServices", SiteServicesViewModel::class.java]
     }
     private val sampleVercelViewModel by lazy {
         ViewModelProvider(this, VercelConnectionViewModel.Factory(SampleVercelGateway))["sample.vercel", VercelConnectionViewModel::class.java]
     }
     private val sampleCloudflareViewModel by lazy {
         ViewModelProvider(this, CloudflareViewModel.Factory(SampleCloudflareGateway))["sample.cloudflare", CloudflareViewModel::class.java]
-    }
-    private val sampleSearchConsoleViewModel by lazy {
-        ViewModelProvider(this, SearchConsoleViewModel.Factory(SampleSearchConsoleGateway))["sample.searchConsole", SearchConsoleViewModel::class.java]
-    }
-    private val samplePageSpeedViewModel by lazy {
-        ViewModelProvider(this, PageSpeedViewModel.Factory(SamplePageSpeedGateway))["sample.pageSpeed", PageSpeedViewModel::class.java]
-    }
-    private val sampleNetlifyViewModel by lazy {
-        ViewModelProvider(this, NetlifyViewModel.Factory(SampleNetlifyGateway))["sample.netlify", NetlifyViewModel::class.java]
     }
     private var ownsProviderSecureFlag = false
     private val app: VercelticsApplication
@@ -135,16 +80,9 @@ class MainActivity : ComponentActivity() {
                 key(showSampleData) {
                     VercelticsApp(
                         vercelConnectionViewModel = if (showSampleData) sampleVercelViewModel else vercelConnectionViewModel,
-                        pageSpeedViewModel = if (showSampleData) samplePageSpeedViewModel else pageSpeedViewModel,
-                        netlifyViewModel = if (showSampleData) sampleNetlifyViewModel else netlifyViewModel,
                         cloudflareViewModel = if (showSampleData) sampleCloudflareViewModel else cloudflareViewModel,
-                        searchConsoleViewModel = if (showSampleData) sampleSearchConsoleViewModel else searchConsoleViewModel,
                         aboutState = aboutState,
                         onAboutAction = { dispatchAboutAction(it, aboutScope) },
-                        hostingViewModel = if (showSampleData) sampleHostingViewModel else hostingViewModel,
-                        registrarViewModel = if (showSampleData) sampleRegistrarViewModel else registrarViewModel,
-                        siteServicesViewModel = if (showSampleData) sampleSiteServicesViewModel else siteServicesViewModel,
-                        onRequestGoogleSignIn = ::signInToGoogleForFirebase,
                         firstLaunchExperience = app.firstLaunchExperience,
                         onProjectsFirstLoaded = {
                             // Sample projects are fictional; only real accounts earn the prompt.
@@ -155,11 +93,6 @@ class MainActivity : ComponentActivity() {
                             if (!showSampleData) {
                                 sampleVercelViewModel.restore()
                                 sampleCloudflareViewModel.restore()
-                                sampleSearchConsoleViewModel.restore()
-                                samplePageSpeedViewModel.restore()
-                                sampleHostingViewModel.restore()
-                                sampleRegistrarViewModel.restore()
-                                sampleSiteServicesViewModel.restore()
                             }
                             showSampleData = !showSampleData
                             samplePreferences.edit().putBoolean("enabled", showSampleData).apply()
@@ -183,14 +116,8 @@ class MainActivity : ComponentActivity() {
     private fun observeProviderCredentialProtection() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                combine(
-                    netlifyViewModel.uiState.map { it.requiresSecureWindow },
-                    cloudflareViewModel.uiState.map { it.requiresSecureWindow },
-                    searchConsoleViewModel.uiState.map { it.requiresSecureWindow },
-                    hostingViewModel.uiState.map { it.requiresSecureWindow },
-                    registrarViewModel.uiState.map { it.registrarRequiresSecureWindow },
-                    siteServicesViewModel.uiState.map { it.siteServicesRequiresSecureWindow },
-                ) { required -> required.any { it } }
+                cloudflareViewModel.uiState
+                    .map { it.requiresSecureWindow }
                     .distinctUntilChanged()
                     .collect(::setProviderCredentialProtection)
             }
@@ -207,15 +134,6 @@ class MainActivity : ComponentActivity() {
         } else if (ownsProviderSecureFlag) {
             window.clearFlags(secureFlag)
             ownsProviderSecureFlag = false
-        }
-    }
-
-    /** Firebase Hosting asks for Google sign-in; the browser flow returns via GoogleOAuthCallbackActivity. */
-    private fun signInToGoogleForFirebase(scopes: Set<String>) {
-        val session = (application as VercelticsApplication).firebaseGoogleSession
-        lifecycleScope.launch {
-            runCatching { session.signIn(scopes) }
-            hostingViewModel.onGoogleSignInCompleted()
         }
     }
 

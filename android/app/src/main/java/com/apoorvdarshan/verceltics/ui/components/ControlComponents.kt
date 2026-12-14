@@ -43,6 +43,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -196,7 +198,7 @@ fun ControlSearchField(
                             ) {
                                 Icon(
                                     Icons.Rounded.Clear,
-                                    contentDescription = "Clear search",
+                                    contentDescription = stringResource(R.string.clear_search_cd),
                                     tint = colors.primary,
                                     modifier = Modifier.size(18.dp),
                                 )

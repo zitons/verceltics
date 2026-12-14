@@ -138,12 +138,6 @@ struct MainTabView: View {
                 searchRequestID: searchRequestID,
                 backgroundRefreshRequestID: backgroundRefreshRequestID
             )
-        } else if let account = authManager.activeHostingAccount {
-            HostingDashboardView(
-                account: account,
-                searchRequestID: searchRequestID,
-                backgroundRefreshRequestID: backgroundRefreshRequestID
-            )
         } else if authManager.activeProvider == .vercel {
             ProjectsView(
                 searchRequestID: searchRequestID,

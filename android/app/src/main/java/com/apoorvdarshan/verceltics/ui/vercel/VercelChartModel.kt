@@ -1,5 +1,8 @@
 package com.apoorvdarshan.verceltics.ui.vercel
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import com.apoorvdarshan.verceltics.ui.VercelAnalyticsPointUi
 import java.time.Instant
 import java.time.LocalDate
@@ -18,6 +21,14 @@ enum class VercelChartMetric(val label: String) {
     VISITORS("Visitors"),
     PAGE_VIEWS("Page Views"),
     BOUNCE_RATE("Bounce Rate"),
+    ;
+
+    @Composable
+    fun localizedLabel(): String = when (this) {
+        VISITORS -> stringResource(R.string.vercel_metric_visitors)
+        PAGE_VIEWS -> stringResource(R.string.vercel_metric_page_views)
+        BOUNCE_RATE -> stringResource(R.string.vercel_metric_bounce_rate)
+    }
 }
 
 data class VercelChartPoint(

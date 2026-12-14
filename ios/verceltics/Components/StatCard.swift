@@ -30,7 +30,7 @@ struct StatCard: View {
                 Image(systemName: icon)
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(AppTheme.textTertiary)
-                Text(title.uppercased())
+                Text(String(localized: String.LocalizationValue(title)).uppercased())
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(AppTheme.textSecondary)
                     .tracking(0.8)

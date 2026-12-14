@@ -9,7 +9,9 @@ import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Thunderstorm
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.apoorvdarshan.verceltics.R
 
 /**
  * Callbacks for the dashboard's iOS-style "Advanced" section and account-header tap. Every
@@ -35,11 +37,11 @@ data class CloudflareAdvancedToolsUi(
 @Composable
 fun CloudflareAdvancedSection(tools: CloudflareAdvancedToolsUi, modifier: Modifier = Modifier) {
     ToolPanel(modifier = modifier.fillMaxWidth(), accentAlpha = 0.045f, testTag = "cloudflare.advanced") {
-        ToolSectionHeader("Advanced", Icons.Rounded.Terminal)
+        ToolSectionHeader(stringResource(R.string.cf_advanced_title), Icons.Rounded.Terminal)
         tools.onOpenCompleteApi?.let { open ->
             ToolNavigationRow(
-                title = "Complete Cloudflare API",
-                subtitle = "Every official REST operation · generated parameters and upload forms",
+                title = stringResource(R.string.cf_advanced_complete_api),
+                subtitle = stringResource(R.string.cf_advanced_complete_api_sub),
                 icon = Icons.Rounded.Hub,
                 tint = CloudflareToolsColors.success(),
                 onClick = open,
@@ -49,8 +51,8 @@ fun CloudflareAdvancedSection(tools: CloudflareAdvancedToolsUi, modifier: Modifi
         }
         tools.onOpenGraphQL?.let { open ->
             ToolNavigationRow(
-                title = "GraphQL dataset directory",
-                subtitle = "Live plan availability, fields, retention and query limits",
+                title = stringResource(R.string.cf_advanced_graphql),
+                subtitle = stringResource(R.string.cf_advanced_graphql_sub),
                 icon = Icons.Rounded.QueryStats,
                 onClick = open,
                 testTag = "cloudflare.advanced.graphql",
@@ -59,8 +61,8 @@ fun CloudflareAdvancedSection(tools: CloudflareAdvancedToolsUi, modifier: Modifi
         }
         tools.onOpenProductCenter?.let { open ->
             ToolNavigationRow(
-                title = "Guided product operations",
-                subtitle = "Curated shortcuts for common Cloudflare tasks",
+                title = stringResource(R.string.cf_advanced_products),
+                subtitle = stringResource(R.string.cf_advanced_products_sub),
                 icon = Icons.Rounded.Thunderstorm,
                 onClick = open,
                 testTag = "cloudflare.advanced.productCenter",
@@ -69,8 +71,12 @@ fun CloudflareAdvancedSection(tools: CloudflareAdvancedToolsUi, modifier: Modifi
         }
         tools.onOpenStorage?.let { open ->
             ToolNavigationRow(
-                title = "Storage & databases",
-                subtitle = tools.storageSubtitle,
+                title = stringResource(R.string.cf_advanced_storage),
+                subtitle = if (tools.storageSubtitle == "D1 SQL, Workers KV and R2 object storage") {
+                    stringResource(R.string.cf_advanced_storage_sub)
+                } else {
+                    tools.storageSubtitle
+                },
                 icon = Icons.Rounded.Storage,
                 tint = CloudflareToolsColors.warning(),
                 onClick = open,
@@ -79,8 +85,8 @@ fun CloudflareAdvancedSection(tools: CloudflareAdvancedToolsUi, modifier: Modifi
             ToolDivider(start = 64.dp)
         }
         ToolNavigationRow(
-            title = "Cloudflare API Explorer",
-            subtitle = "Any v4 REST request · JSON, text, Base64 or multipart",
+            title = stringResource(R.string.cf_advanced_api),
+            subtitle = stringResource(R.string.cf_advanced_api_sub),
             icon = Icons.Rounded.Terminal,
             onClick = tools.onOpenExplorer,
             testTag = "cloudflare.advanced.explorer",

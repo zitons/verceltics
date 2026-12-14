@@ -1,6 +1,9 @@
 package com.apoorvdarshan.verceltics.ui
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import com.apoorvdarshan.verceltics.data.vercel.VercelEditableDomain
 import com.apoorvdarshan.verceltics.data.vercel.VercelEditableProject
 import com.apoorvdarshan.verceltics.data.vercel.VercelEnvironmentEntry
@@ -244,6 +247,34 @@ enum class VercelAnalyticsRange(
     MONTH("30d", "30 Days", "Last 30 Days", 2_592_000_000L, false),
     QUARTER("3mo", "3 Months", "Last 3 Months", 7_776_000_000L, true),
     YEAR("12mo", "12 Months", "Last 12 Months", 31_536_000_000L, true),
+    ;
+
+    @Composable
+    fun localizedShortLabel(): String = when (this) {
+        DAY -> stringResource(R.string.vercel_range_24h_short)
+        WEEK -> stringResource(R.string.vercel_range_7d_short)
+        MONTH -> stringResource(R.string.vercel_range_30d_short)
+        QUARTER -> stringResource(R.string.vercel_range_3mo_short)
+        YEAR -> stringResource(R.string.vercel_range_12mo_short)
+    }
+
+    @Composable
+    fun localizedControlLabel(): String = when (this) {
+        DAY -> stringResource(R.string.vercel_range_24h_control)
+        WEEK -> stringResource(R.string.vercel_range_7d_control)
+        MONTH -> stringResource(R.string.vercel_range_30d_control)
+        QUARTER -> stringResource(R.string.vercel_range_3mo_control)
+        YEAR -> stringResource(R.string.vercel_range_12mo_control)
+    }
+
+    @Composable
+    fun localizedMenuLabel(): String = when (this) {
+        DAY -> stringResource(R.string.vercel_range_24h_menu)
+        WEEK -> stringResource(R.string.vercel_range_7d_menu)
+        MONTH -> stringResource(R.string.vercel_range_30d_menu)
+        QUARTER -> stringResource(R.string.vercel_range_3mo_menu)
+        YEAR -> stringResource(R.string.vercel_range_12mo_menu)
+    }
 }
 
 enum class VercelAnalyticsEnvironment(
@@ -254,6 +285,21 @@ enum class VercelAnalyticsEnvironment(
     PRODUCTION("Production", "Production", "production"),
     PREVIEW("Preview", "Preview", "preview"),
     ALL("All", "All Environments", null),
+    ;
+
+    @Composable
+    fun localizedControlLabel(): String = when (this) {
+        PRODUCTION -> stringResource(R.string.vercel_env_production)
+        PREVIEW -> stringResource(R.string.vercel_env_preview)
+        ALL -> stringResource(R.string.vercel_env_all_control)
+    }
+
+    @Composable
+    fun localizedMenuLabel(): String = when (this) {
+        PRODUCTION -> stringResource(R.string.vercel_env_production)
+        PREVIEW -> stringResource(R.string.vercel_env_preview)
+        ALL -> stringResource(R.string.vercel_env_all_menu)
+    }
 }
 
 sealed interface VercelAnalyticsLoadUi {

@@ -43,11 +43,6 @@ final class AuthManager {
         )
     }
 
-    var activeHostingAccount: VercelAccount? {
-        guard let account = activeAccount, account.provider.isGenericHostingProvider else { return nil }
-        return account
-    }
-
     init() {
         persistsAccountChanges = true
         do {
@@ -259,45 +254,9 @@ final class AuthManager {
         let normalizedMetadata = metadata.reduce(into: [String: String]()) { result, pair in
             result[pair.key] = pair.value.trimmingCharacters(in: .whitespacesAndNewlines)
         }
-
-        do {
-            let profile = try await HostingProviderAPI(
-                provider: provider,
-                credential: normalizedCredential,
-                metadata: normalizedMetadata
-            ).validateProfile()
-
-            var updatedAccounts = accounts
-            let updatedActiveID: UUID
-            if let existingIndex = updatedAccounts.firstIndex(where: {
-                $0.provider == provider && ($0.providerUserId == profile.id || $0.token == normalizedCredential)
-            }) {
-                updatedAccounts[existingIndex].name = profile.name
-                updatedAccounts[existingIndex].token = normalizedCredential
-                updatedAccounts[existingIndex].email = profile.email
-                updatedAccounts[existingIndex].avatarURL = profile.avatarURL
-                updatedAccounts[existingIndex].providerUserId = profile.id
-                updatedAccounts[existingIndex].providerMetadata = normalizedMetadata
-                updatedActiveID = updatedAccounts[existingIndex].id
-            } else {
-                let account = VercelAccount(
-                    name: profile.name,
-                    token: normalizedCredential,
-                    avatarURL: profile.avatarURL,
-                    provider: provider,
-                    email: profile.email,
-                    providerUserId: profile.id,
-                    providerMetadata: normalizedMetadata
-                )
-                updatedAccounts.append(account)
-                updatedActiveID = account.id
-            }
-            try persistAccounts(updatedAccounts, activeAccountID: updatedActiveID)
-        } catch let localized as LocalizedError {
-            error = localized.errorDescription ?? "\(provider.displayName) rejected these credentials."
-        } catch {
-            self.error = "Could not connect to \(provider.displayName). Check the credentials and connection."
-        }
+        _ = normalizedCredential
+        _ = normalizedMetadata
+        error = "Only Vercel and Cloudflare are supported."
     }
 
     func refreshAccountProfiles() async {
@@ -338,13 +297,7 @@ final class AuthManager {
                     profileUpdates[account.id] = .cloudflareToken(providerUserID: verification.id)
                 }
             case .netlify, .railway, .render, .digitalOcean, .heroku, .fly, .firebase, .awsAmplify:
-                guard let profile = try? await HostingProviderAPI(account: account).validateProfile() else { continue }
-                profileUpdates[account.id] = .hosting(
-                    name: profile.name,
-                    email: profile.email,
-                    avatarURL: profile.avatarURL,
-                    providerUserID: profile.id
-                )
+                continue
             }
         }
 

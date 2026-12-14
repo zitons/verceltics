@@ -1,6 +1,8 @@
 package com.apoorvdarshan.verceltics.data.hosting
 
+import com.apoorvdarshan.verceltics.data.account.AccountCipher
 import com.apoorvdarshan.verceltics.data.account.AtomicBytesStore
+import com.apoorvdarshan.verceltics.data.account.SealedPayload
 
 /**
  * In-memory "noBackupFilesDir": each primary path is backed by the given store (so tests can keep
@@ -39,4 +41,17 @@ internal class SimpleMemoryStore : AtomicBytesStore {
     override fun delete() {
         bytes = null
     }
+}
+
+internal class TestAccountCipher : AccountCipher {
+    override fun encrypt(plaintext: ByteArray, associatedData: ByteArray): SealedPayload =
+        SealedPayload(ByteArray(12) { 7 }, transform(plaintext, associatedData))
+
+    override fun decrypt(payload: SealedPayload, associatedData: ByteArray): ByteArray =
+        transform(payload.ciphertext(), associatedData)
+
+    private fun transform(input: ByteArray, associatedData: ByteArray): ByteArray =
+        ByteArray(input.size) { index ->
+            (input[index].toInt() xor associatedData[index % associatedData.size].toInt()).toByte()
+        }
 }

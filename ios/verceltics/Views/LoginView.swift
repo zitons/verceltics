@@ -41,8 +41,6 @@ struct LoginView: View {
     @State private var connectionCategory: ConnectionCategory
     @State private var tokenInput = ""
     @State private var selectedProvider: AccountProvider?
-    @State private var selectedRegistrarProvider: RegistrarProvider?
-    @State private var selectedSiteProvider: SiteIntegrationProvider?
     @State private var cloudflareEmail = ""
     @State private var cloudflareGlobalAPIKey = ""
     @State private var cloudflareAPIToken = ""
@@ -61,42 +59,13 @@ struct LoginView: View {
             AppTheme.canvas.ignoresSafeArea()
 
             Group {
-                if let siteProvider = selectedSiteProvider {
-                    SiteServiceConnectionView(
-                        initialProvider: siteProvider,
-                        onBack: {
-                            updateSelection { selectedSiteProvider = nil }
-                        },
-                        onConnected: {
-                            selectedSiteProvider = nil
-                            dismiss()
-                        }
-                    )
-                } else if let registrar = selectedRegistrarProvider {
-                    RegistrarConnectionView(
-                        initialProvider: registrar,
-                        onBack: {
-                            updateSelection { selectedRegistrarProvider = nil }
-                        },
-                        onConnected: {
-                            selectedRegistrarProvider = nil
-                            dismiss()
-                        }
-                    )
-                } else {
-                    switch selectedProvider {
-                    case .vercel:
-                        tokenFieldView
-                    case .cloudflare:
-                        cloudflareCredentialsView
-                    case .some(let provider):
-                        HostingProviderCredentialView(provider: provider) {
-                            authManager.error = nil
-                            updateSelection { selectedProvider = nil }
-                        }
-                    case nil:
-                        welcomeView
-                    }
+                switch selectedProvider {
+                case .vercel:
+                    tokenFieldView
+                case .cloudflare:
+                    cloudflareCredentialsView
+                default:
+                    welcomeView
                 }
             }
             .appContentWidth(contentMaxWidth, horizontalSizeClass: hSize)
@@ -104,7 +73,7 @@ struct LoginView: View {
     }
 
     private var contentMaxWidth: CGFloat {
-        if selectedProvider == nil, selectedRegistrarProvider == nil, selectedSiteProvider == nil {
+        if selectedProvider == nil {
             return AppLayout.catalogMaxWidth
         }
         return AppLayout.formMaxWidth
@@ -132,24 +101,9 @@ struct LoginView: View {
                         .foregroundStyle(AppTheme.textSecondary)
                         .padding(.horizontal, 4)
 
-                    switch connectionCategory {
-                    case .hosting:
-                        LazyVGrid(columns: providerColumns, spacing: 14) {
-                            ForEach([AccountProvider.vercel, .cloudflare]) { provider in
-                                providerButton(provider)
-                            }
-                        }
-                    case .registrars:
-                        LazyVGrid(columns: providerColumns, spacing: 14) {
-                            ForEach(RegistrarProvider.allCases) { provider in
-                                registrarButton(provider)
-                            }
-                        }
-                    case .sites:
-                        LazyVGrid(columns: providerColumns, spacing: 14) {
-                            ForEach(SiteIntegrationProvider.allCases) { provider in
-                                siteProviderButton(provider)
-                            }
+                    LazyVGrid(columns: providerColumns, spacing: 14) {
+                        ForEach([AccountProvider.vercel, .cloudflare]) { provider in
+                            providerButton(provider)
                         }
                     }
                 }
@@ -218,79 +172,6 @@ struct LoginView: View {
         .buttonStyle(PressScaleButtonStyle())
         .hoverEffect(.highlight)
         .accessibilityIdentifier("connect.hosting.\(provider.rawValue)")
-    }
-
-    private func siteProviderButton(_ provider: SiteIntegrationProvider) -> some View {
-        Button {
-            updateSelection { selectedSiteProvider = provider }
-        } label: {
-            HStack(spacing: 13) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(provider.accentColor.opacity(0.14))
-                    SiteProviderMark(provider: provider, size: 20)
-                }
-                .frame(width: 34, height: 34)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Connect \(provider.displayName)")
-                        .font(.headline)
-                    Text(provider.connectionSubtitle)
-                        .font(.footnote)
-                        .foregroundStyle(AppTheme.textSecondary)
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                }
-                .layoutPriority(1)
-
-                Spacer()
-                Image(systemName: "arrow.right")
-                    .font(.system(size: 12, weight: .semibold))
-            }
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 64)
-            .padding(.vertical, 8)
-            .foregroundStyle(AppTheme.textPrimary)
-            .contentShape(RoundedRectangle(cornerRadius: AppTheme.panelRadius, style: .continuous))
-            .liquidGlassSurface(cornerRadius: AppTheme.panelRadius)
-        }
-        .buttonStyle(PressScaleButtonStyle())
-        .hoverEffect(.highlight)
-        .accessibilityIdentifier("connect.site.\(provider.rawValue)")
-    }
-
-    private func registrarButton(_ provider: RegistrarProvider) -> some View {
-        Button {
-            updateSelection { selectedRegistrarProvider = provider }
-        } label: {
-            HStack(spacing: 13) {
-                RegistrarMark(provider: provider, size: 34)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Connect \(provider.displayName)")
-                        .font(.headline)
-                    Text(provider.apiDescription)
-                        .font(.footnote)
-                        .foregroundStyle(AppTheme.textSecondary)
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                }
-                .layoutPriority(1)
-
-                Spacer()
-                Image(systemName: "arrow.right")
-                    .font(.system(size: 12, weight: .semibold))
-            }
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 64)
-            .padding(.vertical, 8)
-            .foregroundStyle(AppTheme.textPrimary)
-            .contentShape(RoundedRectangle(cornerRadius: AppTheme.panelRadius, style: .continuous))
-            .liquidGlassSurface(cornerRadius: AppTheme.panelRadius)
-        }
-        .buttonStyle(PressScaleButtonStyle())
-        .hoverEffect(.highlight)
-        .accessibilityIdentifier("connect.registrar.\(provider.rawValue)")
     }
 
     // MARK: - Token Field (scrollable)

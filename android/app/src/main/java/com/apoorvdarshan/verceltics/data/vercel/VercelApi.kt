@@ -15,7 +15,10 @@ class VercelApi(
         maximumResponseBytes = MAX_RESOURCE_RESPONSE_BYTES,
     ),
     private val jsonParser: VercelJsonParser = AndroidVercelJsonParser(),
-    private val analyticsHttpClient: ProviderHttpClient = SecureProviderHttpClient(ANALYTICS_BASE_URL),
+    private val analyticsHttpClient: ProviderHttpClient = SecureProviderHttpClient(
+        ANALYTICS_BASE_URL,
+        maximumResponseBytes = MAX_RESOURCE_RESPONSE_BYTES,
+    ),
 ) {
     fun newValidatePersonalTokenCall(token: SecretValue): CancelableCall<VercelUser> =
         httpClient.newGetCall(
@@ -261,7 +264,7 @@ class VercelApi(
         const val ANALYTICS_BASE_URL: String = "https://vercel.com/api/"
         private const val DEFAULT_PROJECT_LIMIT = 100
         private const val MAX_PROJECT_LIMIT = 100
-        private const val MAX_RESOURCE_RESPONSE_BYTES = 8 * 1_024 * 1_024
+        private const val MAX_RESOURCE_RESPONSE_BYTES = 16 * 1_024 * 1_024
         const val DEFAULT_DEPLOYMENT_LIMIT: Int = 6
         const val DEFAULT_EVENT_LIMIT: Int = 80
         private const val MAX_PROFILE_TEXT_CHARACTERS = 256

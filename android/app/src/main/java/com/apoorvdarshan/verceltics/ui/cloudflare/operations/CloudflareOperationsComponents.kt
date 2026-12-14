@@ -38,6 +38,8 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -474,9 +476,9 @@ fun CloudflareWriteNotice(modifier: Modifier = Modifier) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(Icons.Rounded.Shield, contentDescription = null, tint = CloudflareOpsColors.Orange, modifier = Modifier.size(16.dp))
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("Write access is guarded", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.cf_write_guarded_title), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Changes use the connected Cloudflare credential. Destructive actions always ask for confirmation.",
+                    stringResource(R.string.cf_write_guarded_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

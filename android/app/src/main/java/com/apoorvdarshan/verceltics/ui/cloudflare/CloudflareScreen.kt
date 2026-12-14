@@ -99,7 +99,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.ui.text.input.KeyboardType
 import com.apoorvdarshan.verceltics.ui.components.ControlSearchField
 import com.apoorvdarshan.verceltics.ui.components.OffsetPanel
@@ -287,7 +289,7 @@ fun CloudflareScreen(
         onConfirmRemoveAll = accountActions.onConfirmRemoveAll,
         onDismissRemoveAll = accountActions.onDismissRemoveAll,
         testTagPrefix = "cloudflare",
-        removeCurrentMessage = "The encrypted Cloudflare credential and saved Cloudflare inventory for this login are removed from this device only.",
+        removeCurrentMessage = stringResource(R.string.cf_remove_current_message),
     )
 
     Column(
@@ -340,7 +342,7 @@ fun CloudflareScreen(
 
         when {
             state.status == CloudflareConnectionStatus.RESTORING -> CloudflareLoading(
-                "Opening saved Cloudflare workspace…",
+                stringResource(R.string.cf_opening_workspace),
                 Modifier.weight(1f),
             )
             state.showsConnectionForm -> CloudflareConnectionForm(
@@ -384,18 +386,19 @@ fun CloudflareConnectionCard(
     val provider = remember { checkNotNull(IntegrationCatalog.provider("cloudflare")) }
     val inventory = state.dashboard?.inventory
     val subtitle = inventory?.let {
-        val freshness = state.dashboard?.cacheState?.let(::cacheLabel) ?: "Saved"
-        "${it.loadedZoneCount} zones · ${it.loadedWorkerCount} workers · $freshness data"
-    } ?: state.savedProfile?.displayName ?: state.error ?: "Saved connection"
-    val status = when (state.status) {
-        CloudflareConnectionStatus.CONNECTED -> if (
-            state.error != null || state.dashboard?.isPartial == true ||
+        val freshness = state.dashboard?.cacheState?.let { cache -> localizedCacheLabel(cache) } ?: stringResource(R.string.cf_cache_saved)
+        stringResource(R.string.cf_summary_detail, it.loadedZoneCount, it.loadedWorkerCount, freshness)
+    } ?: state.savedProfile?.displayName ?: state.error ?: stringResource(R.string.cf_saved_connection)
+    val isAttention = (state.status == CloudflareConnectionStatus.CONNECTED && (
+        state.error != null || state.dashboard?.isPartial == true ||
             state.dashboard?.warnings?.isNotEmpty() == true ||
             state.dashboard?.inventory?.warnings?.isNotEmpty() == true
-        ) "Attention" else "Connected"
-        CloudflareConnectionStatus.SAVED_UNAVAILABLE -> "Attention"
-        CloudflareConnectionStatus.RESTORING -> "Restoring"
-        CloudflareConnectionStatus.DISCONNECTED -> "Disconnected"
+        )) || state.status == CloudflareConnectionStatus.SAVED_UNAVAILABLE
+    val status = when (state.status) {
+        CloudflareConnectionStatus.CONNECTED -> stringResource(if (isAttention) R.string.cf_status_attention else R.string.cf_status_connected)
+        CloudflareConnectionStatus.SAVED_UNAVAILABLE -> stringResource(R.string.cf_status_attention)
+        CloudflareConnectionStatus.RESTORING -> stringResource(R.string.cf_status_restoring)
+        CloudflareConnectionStatus.DISCONNECTED -> stringResource(R.string.cf_status_disconnected)
     }
     val haptic = LocalHapticFeedback.current
     val stacked = shouldStackCloudflareConnectionCard(LocalDensity.current.fontScale)
@@ -444,7 +447,7 @@ fun CloudflareConnectionCard(
                 ) {
                     StatusPill(
                         status,
-                        if (status == "Attention") CloudflareWarning else CloudflareSuccess,
+                        if (isAttention) CloudflareWarning else CloudflareSuccess,
                     )
                 }
             }
@@ -469,7 +472,7 @@ fun CloudflareConnectionCard(
             Spacer(Modifier.width(10.dp))
             StatusPill(
                 status,
-                if (status == "Attention") CloudflareWarning else CloudflareSuccess,
+                if (isAttention) CloudflareWarning else CloudflareSuccess,
             )
         }
     }
@@ -500,7 +503,7 @@ private fun CloudflareTopBar(
             testTag = "cloudflare.back",
         ) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.cf_back_cd))
             }
         }
         Text(
@@ -526,9 +529,9 @@ private fun CloudflareTopBar(
         ) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 when {
-                    isCancelable -> Icon(Icons.Rounded.Cancel, contentDescription = "Cancel request")
+                    isCancelable -> Icon(Icons.Rounded.Cancel, contentDescription = stringResource(R.string.cf_cancel_request_cd))
                     operation != null -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                    else -> Icon(Icons.Rounded.Refresh, contentDescription = "Refresh Cloudflare")
+                    else -> Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.cf_refresh_cd))
                 }
             }
         }
@@ -717,7 +720,7 @@ private fun CloudflareConnectionForm(
                                 email = it.take(320)
                                 localError = null
                             },
-                            label = "Cloudflare login email",
+                            label = stringResource(R.string.cf_login_email_label),
                             enabled = state.operation != CloudflareOperation.CONNECTING,
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Email,
@@ -732,13 +735,11 @@ private fun CloudflareConnectionForm(
                     key(mode) {
                         CloudflareEphemeralTokenInput(
                             controller = controller,
-                            label = if (mode == CloudflareAuthMode.GLOBAL_API_KEY) "GLOBAL API KEY" else "SCOPED API TOKEN",
-                            hintText = if (mode == CloudflareAuthMode.GLOBAL_API_KEY) "Paste Global API Key" else "Paste scoped API token",
-                            accessibilityName = if (mode == CloudflareAuthMode.GLOBAL_API_KEY) {
-                                "Cloudflare Global API Key"
-                            } else {
-                                "Cloudflare scoped API token"
-                            },
+                            label = stringResource(if (mode == CloudflareAuthMode.GLOBAL_API_KEY) R.string.cf_global_key_label else R.string.cf_scoped_token_label),
+                            hintText = stringResource(if (mode == CloudflareAuthMode.GLOBAL_API_KEY) R.string.cf_global_key_hint else R.string.cf_token_hint),
+                            accessibilityName = stringResource(
+                                if (mode == CloudflareAuthMode.GLOBAL_API_KEY) R.string.cf_global_key_cd else R.string.cf_scoped_token_cd,
+                            ),
                             testTag = if (mode == CloudflareAuthMode.GLOBAL_API_KEY) "cloudflare.globalKey" else "cloudflare.token",
                             onPresenceChange = {
                                 hasToken = it
@@ -751,7 +752,7 @@ private fun CloudflareConnectionForm(
                     state.notice?.let { CloudflareFeedback(it, false) }
                     if (state.operation == CloudflareOperation.CONNECTING) {
                         ThemedActionButton(
-                            "CANCEL REQUEST",
+                            stringResource(R.string.cf_cancel_request),
                             onClick = onCancel,
                             tone = ThemedActionTone.NEUTRAL,
                             modifier = Modifier.fillMaxWidth(),
@@ -759,7 +760,7 @@ private fun CloudflareConnectionForm(
                         )
                     } else {
                         ThemedActionButton(
-                            "CONNECT SECURELY",
+                            stringResource(R.string.cf_connect_securely),
                             enabled = canConnect,
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -770,7 +771,7 @@ private fun CloudflareConnectionForm(
                         )
                         if (addingAccount) {
                             ThemedActionButton(
-                                "BACK TO SAVED ACCOUNT",
+                                stringResource(R.string.cf_back_to_saved),
                                 onClick = onCancelAddAccount,
                                 tone = ThemedActionTone.NEUTRAL,
                                 modifier = Modifier.fillMaxWidth(),
@@ -868,19 +869,19 @@ private fun CloudflareSavedRecovery(
         item {
             OffsetPanel(Modifier.fillMaxWidth(), MaterialTheme.colorScheme.surface) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatusPill("Saved securely", CloudflareAccent)
+                    StatusPill(stringResource(R.string.cf_saved_securely), CloudflareAccent)
                     Text(
-                        state.savedProfile?.displayName ?: "Saved Cloudflare account",
+                        state.savedProfile?.displayName ?: stringResource(R.string.cf_saved_account_title),
                         style = MaterialTheme.typography.headlineMedium,
                     )
                     Text(
-                        "The encrypted connection remains on this device. Retry online or remove it explicitly.",
+                        stringResource(R.string.cf_saved_offline_message),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     state.error?.let { CloudflareFeedback(it, true) }
                     state.notice?.let { CloudflareFeedback(it, false) }
                     ThemedActionButton(
-                        if (state.operation == CloudflareOperation.REFRESHING) "REFRESHING…" else "REFRESH",
+                        stringResource(if (state.operation == CloudflareOperation.REFRESHING) R.string.cf_refreshing else R.string.cf_refresh),
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                             onRefresh()
@@ -891,7 +892,7 @@ private fun CloudflareSavedRecovery(
                         testTag = "cloudflare.recovery.refresh",
                     )
                     ThemedActionButton(
-                        if (state.savedLogins.size > 1) "REMOVE THIS ACCOUNT" else "DISCONNECT",
+                        stringResource(if (state.savedLogins.size > 1) R.string.cf_remove_this_account else R.string.cf_disconnect),
                         onClick = onDisconnect,
                         enabled = !state.isBusy,
                         tone = ThemedActionTone.DESTRUCTIVE,
@@ -974,7 +975,7 @@ private fun CloudflareDashboard(
                 Box(
                     Modifier
                         .clip(RoundedCornerShape(18.dp))
-                        .clickable(onClickLabel = "Open account details", role = Role.Button) {
+                        .clickable(onClickLabel = stringResource(R.string.cf_open_account_details_cd), role = Role.Button) {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                             openAccount()
                         }
@@ -987,7 +988,7 @@ private fun CloudflareDashboard(
         if (dashboard.accounts.size > 1) {
             item("account-picker") {
                 ThemedActionButton(
-                    text = "ACCOUNT  ·  ${dashboard.selectedAccount?.name ?: "SELECT"}",
+                    text = stringResource(R.string.cf_account_picker, dashboard.selectedAccount?.name ?: stringResource(R.string.cf_select_account)),
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                         showAccountPicker = true
@@ -1012,7 +1013,7 @@ private fun CloudflareDashboard(
             ControlSearchField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = "Search Cloudflare inventory",
+                placeholder = stringResource(R.string.cf_search_inventory),
                 modifier = Modifier.fillMaxWidth(),
                 testTag = "cloudflare.search",
                 focusRequester = searchFocusRequester,
@@ -1026,8 +1027,8 @@ private fun CloudflareDashboard(
                 ProviderTwoPane(
                     twoPanes = true,
                     primary = {
-                        CloudflareListHeading("Zones", zones.size, inventory.loadedZoneCount, "cloudflare.section.zones")
-                        if (zones.isEmpty()) CloudflareEmpty(query, "zones")
+                        CloudflareListHeading(stringResource(R.string.cf_section_zones), zones.size, inventory.loadedZoneCount, "cloudflare.section.zones")
+                        if (zones.isEmpty()) CloudflareEmpty(query, stringResource(R.string.cf_section_zones_lower))
                         zones.forEach { zone ->
                             key("zone-${zone.id}") {
                                 CloudflareResourceRow(
@@ -1042,8 +1043,8 @@ private fun CloudflareDashboard(
                         }
                     },
                     secondary = {
-                        CloudflareListHeading("Pages projects", pages.size, inventory.loadedPagesProjectCount, "cloudflare.section.pages")
-                        if (pages.isEmpty()) CloudflareEmpty(query, "Pages projects")
+                        CloudflareListHeading(stringResource(R.string.cf_section_pages), pages.size, inventory.loadedPagesProjectCount, "cloudflare.section.pages")
+                        if (pages.isEmpty()) CloudflareEmpty(query, stringResource(R.string.cf_section_pages))
                         pages.forEach { project ->
                             key("pages-${project.id}") {
                                 CloudflareResourceRow(
@@ -1056,8 +1057,8 @@ private fun CloudflareDashboard(
                                 )
                             }
                         }
-                        CloudflareListHeading("Workers", workers.size, inventory.loadedWorkerCount, "cloudflare.section.workers")
-                        if (workers.isEmpty()) CloudflareEmpty(query, "Workers")
+                        CloudflareListHeading(stringResource(R.string.cf_section_workers), workers.size, inventory.loadedWorkerCount, "cloudflare.section.workers")
+                        if (workers.isEmpty()) CloudflareEmpty(query, stringResource(R.string.cf_section_workers))
                         workers.forEach { worker ->
                             key("worker-${worker.id}") {
                                 CloudflareResourceRow(
@@ -1079,9 +1080,9 @@ private fun CloudflareDashboard(
         } else inventory?.let { loaded ->
             val zones = loaded.zones.filter { it.matches(query) }
             item("heading-zones") {
-                CloudflareListHeading("Zones", zones.size, loaded.loadedZoneCount, "cloudflare.section.zones")
+                CloudflareListHeading(stringResource(R.string.cf_section_zones), zones.size, loaded.loadedZoneCount, "cloudflare.section.zones")
             }
-            if (zones.isEmpty()) item("empty-zones") { CloudflareEmpty(query, "zones") }
+            if (zones.isEmpty()) item("empty-zones") { CloudflareEmpty(query, stringResource(R.string.cf_section_zones_lower)) }
             items(zones, key = { "zone-${it.id}" }) { zone ->
                 CloudflareResourceRow(
                     title = zone.name,
@@ -1094,9 +1095,9 @@ private fun CloudflareDashboard(
             }
             val pages = loaded.pagesProjects.filter { it.matches(query) }
             item("heading-pages") {
-                CloudflareListHeading("Pages projects", pages.size, loaded.loadedPagesProjectCount, "cloudflare.section.pages")
+                CloudflareListHeading(stringResource(R.string.cf_section_pages), pages.size, loaded.loadedPagesProjectCount, "cloudflare.section.pages")
             }
-            if (pages.isEmpty()) item("empty-pages") { CloudflareEmpty(query, "Pages projects") }
+            if (pages.isEmpty()) item("empty-pages") { CloudflareEmpty(query, stringResource(R.string.cf_section_pages)) }
             items(pages, key = { "pages-${it.id}" }) { project ->
                 CloudflareResourceRow(
                     title = project.name,
@@ -1109,9 +1110,9 @@ private fun CloudflareDashboard(
             }
             val workers = loaded.workers.filter { it.matches(query) }
             item("heading-workers") {
-                CloudflareListHeading("Workers", workers.size, loaded.loadedWorkerCount, "cloudflare.section.workers")
+                CloudflareListHeading(stringResource(R.string.cf_section_workers), workers.size, loaded.loadedWorkerCount, "cloudflare.section.workers")
             }
-            if (workers.isEmpty()) item("empty-workers") { CloudflareEmpty(query, "Workers") }
+            if (workers.isEmpty()) item("empty-workers") { CloudflareEmpty(query, stringResource(R.string.cf_section_workers)) }
             items(workers, key = { "worker-${it.id}" }) { worker ->
                 CloudflareResourceRow(
                     title = worker.id,
@@ -1126,12 +1127,12 @@ private fun CloudflareDashboard(
                 )
             }
         } ?: item("no-account") {
-            CloudflareWarningPanel("This Cloudflare credential returned no accessible account inventory.")
+            CloudflareWarningPanel(stringResource(R.string.cf_no_account_inventory))
         }
         advancedTools?.let { tools -> item("advanced") { CloudflareAdvancedSection(tools) } }
         item("disconnect") {
             ThemedActionButton(
-                if (state.savedLogins.size > 1) "REMOVE THIS CLOUDFLARE ACCOUNT" else "DISCONNECT CLOUDFLARE",
+                stringResource(if (state.savedLogins.size > 1) R.string.cf_remove_cf_account else R.string.cf_disconnect_cf),
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                     onDisconnect()
@@ -1154,22 +1155,22 @@ private fun CloudflareCommandCard(dashboard: CloudflareDashboardUi, hasOperation
         provider = requireNotNull(IntegrationCatalog.provider("cloudflare")),
         title = dashboard.selectedAccount?.name ?: dashboard.profile.displayName,
         subtitle = cloudflareCredentialSubtitle(dashboard.profile),
-        status = if (attention) "Attention" else "Connected",
+        status = stringResource(if (attention) R.string.cf_status_attention else R.string.cf_status_connected),
         statusColor = if (attention) CloudflareWarning else CloudflareSuccess,
-        detail = "${cacheLabel(dashboard.cacheState)} data",
+        detail = stringResource(R.string.cf_data_freshness, localizedCacheLabel(dashboard.cacheState)),
         testTag = "cloudflare.summary",
     ) {
         if (LocalDensity.current.fontScale >= 1.45f) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CloudflareMetric("${inventory?.loadedZoneCount ?: 0}", "Zones", Modifier.fillMaxWidth())
-                CloudflareMetric("${inventory?.loadedPagesProjectCount ?: 0}", "Pages", Modifier.fillMaxWidth())
-                CloudflareMetric("${inventory?.loadedWorkerCount ?: 0}", "Workers", Modifier.fillMaxWidth())
+                CloudflareMetric("${inventory?.loadedZoneCount ?: 0}", stringResource(R.string.cf_metric_zones), Modifier.fillMaxWidth())
+                CloudflareMetric("${inventory?.loadedPagesProjectCount ?: 0}", stringResource(R.string.cf_metric_pages), Modifier.fillMaxWidth())
+                CloudflareMetric("${inventory?.loadedWorkerCount ?: 0}", stringResource(R.string.cf_metric_workers), Modifier.fillMaxWidth())
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CloudflareMetric("${inventory?.loadedZoneCount ?: 0}", "Zones", Modifier.weight(1f))
-                CloudflareMetric("${inventory?.loadedPagesProjectCount ?: 0}", "Pages", Modifier.weight(1f))
-                CloudflareMetric("${inventory?.loadedWorkerCount ?: 0}", "Workers", Modifier.weight(1f))
+                CloudflareMetric("${inventory?.loadedZoneCount ?: 0}", stringResource(R.string.cf_metric_zones), Modifier.weight(1f))
+                CloudflareMetric("${inventory?.loadedPagesProjectCount ?: 0}", stringResource(R.string.cf_metric_pages), Modifier.weight(1f))
+                CloudflareMetric("${inventory?.loadedWorkerCount ?: 0}", stringResource(R.string.cf_metric_workers), Modifier.weight(1f))
             }
         }
     }
@@ -1486,7 +1487,11 @@ private fun CloudflareWarningPanel(message: String) {
 @Composable
 private fun CloudflareEmpty(query: String, label: String) {
     Text(
-        if (query.isBlank()) "Cloudflare returned no $label for this account." else "No $label match “$query”.",
+        if (query.isBlank()) {
+            stringResource(R.string.cf_empty_returned, label)
+        } else {
+            stringResource(R.string.cf_empty_match, label, query)
+        },
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
@@ -1663,6 +1668,13 @@ private fun resourceTitle(kind: CloudflareResourceKind): String = when (kind) {
     CloudflareResourceKind.ZONE -> "Zone details"
     CloudflareResourceKind.PAGES -> "Pages details"
     CloudflareResourceKind.WORKER -> "Worker details"
+}
+
+@Composable
+private fun localizedCacheLabel(cacheState: CloudflareCacheState): String = when (cacheState) {
+    CloudflareCacheState.LIVE -> stringResource(R.string.cf_cache_live)
+    CloudflareCacheState.CACHED_FRESH -> stringResource(R.string.cf_cache_saved)
+    CloudflareCacheState.CACHED_STALE -> stringResource(R.string.cf_cache_stale)
 }
 
 private fun cacheLabel(cacheState: CloudflareCacheState): String = when (cacheState) {

@@ -52,6 +52,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -98,8 +100,8 @@ fun VercelProjectCard(
                 .heightIn(min = minHeight)
                 .testTag("workspace.hosting.project.${project.id}")
                 .combinedClickable(
-                    onClickLabel = "Open ${project.name} analytics",
-                    onLongClickLabel = "Show project actions",
+                    onClickLabel = stringResource(R.string.vercel_card_open_analytics_cd, project.name),
+                    onLongClickLabel = stringResource(R.string.vercel_card_show_actions_cd),
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                         onOpen()
@@ -136,7 +138,7 @@ fun VercelProjectCard(
                     modifier = Modifier
                         .defaultMinSize(minHeight = 48.dp)
                         .testTag("workspace.hosting.projectMenu.${action.testTagSuffix}"),
-                    text = { Text(action.label) },
+                    text = { Text(action.localizedLabel()) },
                     leadingIcon = { Icon(action.icon, contentDescription = null) },
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)

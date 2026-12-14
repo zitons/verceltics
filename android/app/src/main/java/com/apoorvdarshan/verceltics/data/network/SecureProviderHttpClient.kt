@@ -63,10 +63,10 @@ class SecureProviderHttpClient(
     companion object {
         private const val DEFAULT_CONNECT_TIMEOUT_MILLIS = 15_000
         private const val DEFAULT_READ_TIMEOUT_MILLIS = 30_000
-        private const val DEFAULT_MAXIMUM_RESPONSE_BYTES = 2 * 1024 * 1024
+        private const val DEFAULT_MAXIMUM_RESPONSE_BYTES = 16 * 1024 * 1024
         private const val DEFAULT_MAXIMUM_REDIRECTS = 3
         private const val MAX_TIMEOUT_MILLIS = 120_000
-        private const val HARD_MAXIMUM_RESPONSE_BYTES = 8 * 1024 * 1024
+        private const val HARD_MAXIMUM_RESPONSE_BYTES = 32 * 1024 * 1024
         private const val HARD_MAXIMUM_REDIRECTS = 5
     }
 }

@@ -1,5 +1,8 @@
 package com.apoorvdarshan.verceltics.ui.vercel
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import com.apoorvdarshan.verceltics.ui.VercelAccountUi
 import com.apoorvdarshan.verceltics.ui.VercelProjectUi
 import java.util.Locale
@@ -261,6 +264,14 @@ fun shortVercelSha(sha: String?, length: Int = 7): String? = sha?.trim()?.takeIf
 sealed interface VercelProjectAction {
     val label: String
     val testTagSuffix: String
+
+    @Composable
+    fun localizedLabel(): String = when (this) {
+        is OpenWebsite -> stringResource(R.string.vercel_action_open_website)
+        is CopyUrl -> stringResource(R.string.vercel_action_copy_url)
+        is ViewOnVercel -> stringResource(R.string.vercel_action_view_on_vercel)
+        ViewAnalytics -> stringResource(R.string.vercel_action_view_analytics)
+    }
 
     data class OpenWebsite(val url: String) : VercelProjectAction {
         override val label = "Open website"

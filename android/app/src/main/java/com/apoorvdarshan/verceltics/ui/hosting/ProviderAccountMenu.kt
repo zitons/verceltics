@@ -37,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -103,12 +105,14 @@ fun ProviderAccountMenu(
             },
             testTag = "$testTagPrefix.accountMenuButton",
         ) {
+            val switchCd = stringResource(R.string.provider_menu_switch_cd, provider.displayName)
+            val noActiveLabel = stringResource(R.string.provider_menu_no_active)
             Row(
                 modifier = Modifier
                     .fillMaxSize()
                     .semantics {
-                        contentDescription = "Switch ${provider.displayName} account"
-                        stateDescription = active?.displayName ?: "No active account"
+                        contentDescription = switchCd
+                        stateDescription = active?.displayName ?: noActiveLabel
                         role = Role.Button
                     },
                 horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally),
@@ -144,6 +148,7 @@ fun ProviderAccountMenu(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            val activeAccountLabel = stringResource(R.string.provider_menu_active_account)
             accounts.forEach { account ->
                 DropdownMenuItem(
                     modifier = Modifier
@@ -158,7 +163,7 @@ fun ProviderAccountMenu(
                         )
                         .semantics {
                             selected = account.isActive
-                            if (account.isActive) stateDescription = "Active account"
+                            if (account.isActive) stateDescription = activeAccountLabel
                         }
                         .testTag("$testTagPrefix.account.${account.id}"),
                     text = {
@@ -202,7 +207,7 @@ fun ProviderAccountMenu(
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 52.dp)
                     .testTag("$testTagPrefix.addAccount"),
-                text = { Text("Add account") },
+                text = { Text(stringResource(R.string.provider_menu_add_account)) },
                 leadingIcon = { Icon(Icons.Rounded.AddCircle, contentDescription = null) },
                 colors = MenuDefaults.itemColors(
                     textColor = MaterialTheme.colorScheme.onSurface,
@@ -222,7 +227,7 @@ fun ProviderAccountMenu(
                         .defaultMinSize(minHeight = 52.dp)
                         .background(MaterialTheme.colorScheme.error.copy(alpha = 0.08f))
                         .testTag("$testTagPrefix.removeCurrentAccount"),
-                    text = { Text("Remove current account") },
+                    text = { Text(stringResource(R.string.provider_menu_remove_current)) },
                     leadingIcon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null) },
                     colors = MenuDefaults.itemColors(
                         textColor = MaterialTheme.colorScheme.error,
@@ -242,7 +247,7 @@ fun ProviderAccountMenu(
                         .defaultMinSize(minHeight = 52.dp)
                         .background(MaterialTheme.colorScheme.error.copy(alpha = 0.08f))
                         .testTag("$testTagPrefix.removeAllAccounts"),
-                    text = { Text("Remove all accounts") },
+                    text = { Text(stringResource(R.string.provider_menu_remove_all)) },
                     leadingIcon = { Icon(Icons.Rounded.DeleteForever, contentDescription = null) },
                     colors = MenuDefaults.itemColors(
                         textColor = MaterialTheme.colorScheme.error,
@@ -276,16 +281,17 @@ fun ProviderAccountRemovalDialogs(
     onConfirmRemoveAll: () -> Unit,
     onDismissRemoveAll: () -> Unit,
     testTagPrefix: String,
-    removeCurrentMessage: String = "The encrypted credentials and saved $providerName inventory for this account are removed from this device only.",
+    removeCurrentMessage: String = stringResource(R.string.provider_remove_message, providerName),
 ) {
     val haptic = LocalHapticFeedback.current
     if (showRemoveCurrent) {
+        val subject = currentAccountName ?: stringResource(R.string.provider_remove_fallback_subject, providerName)
         ThemedAlertDialog(
-            title = "Remove ${currentAccountName ?: "this $providerName account"}?",
-            message = removeCurrentMessage + if (accountCount > 1) " Your other $providerName accounts stay connected." else "",
-            confirmText = "REMOVE ACCOUNT",
+            title = stringResource(R.string.provider_remove_named_title, subject),
+            message = removeCurrentMessage + if (accountCount > 1) stringResource(R.string.provider_remove_other_accounts_note, providerName) else "",
+            confirmText = stringResource(R.string.vercel_remove_account_confirm),
             confirmTone = ThemedActionTone.DESTRUCTIVE,
-            dismissText = "KEEP ACCOUNT",
+            dismissText = stringResource(R.string.vercel_keep_account),
             enabled = enabled,
             onConfirm = {
                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -297,11 +303,11 @@ fun ProviderAccountRemovalDialogs(
     }
     if (showRemoveAll) {
         ThemedAlertDialog(
-            title = "Remove all $providerName accounts?",
-            message = "All $accountCount saved $providerName accounts and their offline inventories are removed from this device only.",
-            confirmText = "REMOVE ALL ACCOUNTS",
+            title = stringResource(R.string.provider_remove_all_title, providerName),
+            message = stringResource(R.string.provider_remove_all_message, accountCount, providerName),
+            confirmText = stringResource(R.string.vercel_account_remove_all_confirm),
             confirmTone = ThemedActionTone.DESTRUCTIVE,
-            dismissText = "CANCEL",
+            dismissText = stringResource(R.string.vercel_cancel),
             enabled = enabled,
             onConfirm = {
                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)

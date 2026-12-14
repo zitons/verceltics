@@ -14,6 +14,9 @@ struct AnalyticsChart: View {
         case bounceRate = "Bounce Rate"
 
         var id: Self { self }
+        var localizedTitle: String {
+            String(localized: String.LocalizationValue(rawValue))
+        }
         var color: Color {
             switch self {
             case .visitors: .blue
@@ -89,7 +92,7 @@ struct AnalyticsChart: View {
                     Image(systemName: "chart.xyaxis.line")
                         .font(.title2)
                         .foregroundStyle(AppTheme.textTertiary)
-                    Text("No \(selectedMetric.rawValue.lowercased()) data")
+                    Text("No \(selectedMetric.localizedTitle.lowercased()) data")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(AppTheme.textSecondary)
                 }
@@ -106,7 +109,7 @@ struct AnalyticsChart: View {
         VStack(alignment: .leading, spacing: 6) {
             metricPicker
 
-            Text(selectedMetric.rawValue.uppercased())
+            Text(selectedMetric.localizedTitle.uppercased())
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(AppTheme.textSecondary)
                 .tracking(1.4)

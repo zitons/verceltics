@@ -53,6 +53,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -130,7 +132,7 @@ fun VercelAnalyticsChart(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 )
                 Text(
-                    "No ${activeMetric.label.lowercase(Locale.ROOT)} data",
+                    stringResource(R.string.vercel_chart_no_data, activeMetric.localizedLabel().lowercase(Locale.ROOT)),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -187,7 +189,7 @@ private fun MetricPicker(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    metric.label,
+                    metric.localizedLabel(),
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
@@ -266,7 +268,7 @@ private fun ChartHeadline(
                             modifier = Modifier.size(12.dp),
                         )
                         Text(
-                            "Peak ${VercelChartModel.formatValue(peak.value, metric)}",
+                            stringResource(R.string.vercel_chart_peak, VercelChartModel.formatValue(peak.value, metric)),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.onSurfaceVariant,

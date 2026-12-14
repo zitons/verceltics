@@ -181,6 +181,8 @@ internal fun VercelAccountMenuSection(
     )
     accounts.forEach { account ->
         val isActive = account.id == activeAccountId
+        val activeStateDesc = stringResource(R.string.vercel_account_active_state)
+        val switchStateDesc = stringResource(R.string.vercel_account_switch_state, account.displayName)
         DropdownMenuItem(
             modifier = Modifier
                 .fillMaxWidth()
@@ -191,7 +193,7 @@ internal fun VercelAccountMenuSection(
                 .testTag("workspace.hosting.accountMenu.account.${account.id}")
                 .semantics {
                     selected = isActive
-                    stateDescription = if (isActive) "Active account" else "Switch to this account"
+                    stateDescription = if (isActive) activeStateDesc else switchStateDesc
                 },
             enabled = enabled || isActive,
             text = {
@@ -339,22 +341,28 @@ internal fun VercelAccountRemovalDialog(
 ) {
     val haptic = LocalHapticFeedback.current
     val title = when (removal) {
-        VercelAccountRemoval.All -> "Remove all Vercel accounts?"
+        VercelAccountRemoval.All -> stringResource(R.string.vercel_account_remove_all_title)
         is VercelAccountRemoval.One -> {
             val name = accounts.firstOrNull { it.id == removal.accountId }?.displayName
-            if (name == null) "Remove account?" else "Remove $name?"
+            if (name == null) {
+                stringResource(R.string.vercel_account_remove_one_fallback_title)
+            } else {
+                stringResource(R.string.vercel_remove_account_named_title, name)
+            }
         }
     }
     ThemedAlertDialog(
         onDismissRequest = onDismiss,
         title = title,
         message = when (removal) {
-            VercelAccountRemoval.All -> "Every saved Vercel token is removed from this device only."
-            is VercelAccountRemoval.One -> "Credentials are removed from this device only."
+            VercelAccountRemoval.All -> stringResource(R.string.vercel_account_remove_all_message)
+            is VercelAccountRemoval.One -> stringResource(R.string.vercel_account_remove_one_message)
         },
-        confirmText = if (removal == VercelAccountRemoval.All) "REMOVE ALL ACCOUNTS" else "REMOVE ACCOUNT",
+        confirmText = stringResource(
+            if (removal == VercelAccountRemoval.All) R.string.vercel_account_remove_all_confirm else R.string.vercel_remove_account_confirm,
+        ),
         confirmTone = ThemedActionTone.DESTRUCTIVE,
-        dismissText = "CANCEL",
+        dismissText = stringResource(R.string.vercel_cancel),
         onConfirm = {
             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
             onConfirm(removal)
@@ -386,13 +394,15 @@ internal fun VercelSavedAccountsList(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            "SAVED ACCOUNTS",
+            stringResource(R.string.vercel_saved_accounts_header),
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         accounts.forEach { account ->
             val isActive = account.id == activeAccountId
+            val activeStateDesc = stringResource(R.string.vercel_account_active_state)
+            val switchStateDesc = stringResource(R.string.vercel_account_switch_state, account.displayName)
             Surface(
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -412,7 +422,7 @@ internal fun VercelSavedAccountsList(
                     .testTag("vercel.savedAccount.${account.id}")
                     .semantics {
                         selected = isActive
-                        stateDescription = if (isActive) "Active account" else "Switch to this account"
+                        stateDescription = if (isActive) activeStateDesc else switchStateDesc
                     },
             ) {
                 Row(
@@ -439,10 +449,10 @@ internal fun VercelSavedAccountsList(
                         }
                     }
                     if (isActive) {
-                        StatusPill(text = "Active", color = MaterialTheme.colorScheme.tertiary)
+                        StatusPill(text = stringResource(R.string.vercel_status_active), color = MaterialTheme.colorScheme.tertiary)
                     } else {
                         Text(
-                            "SWITCH",
+                            stringResource(R.string.vercel_switch),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold,
@@ -513,7 +523,7 @@ internal fun VercelTokenConnectForm(
                 .fillMaxWidth()
                 .testTag("vercel.token"),
             enabled = !isBusy,
-            label = "Personal access token",
+            label = stringResource(R.string.vercel_token_label),
             visualTransformation = if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(
                 autoCorrectEnabled = false,
@@ -534,7 +544,9 @@ internal fun VercelTokenConnectForm(
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Icon(
                             if (tokenVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                            contentDescription = if (tokenVisible) "Hide token" else "Show token",
+                            contentDescription = stringResource(
+                                if (tokenVisible) R.string.vercel_token_hide_cd else R.string.vercel_token_show_cd,
+                            ),
                         )
                     }
                 }
@@ -542,7 +554,7 @@ internal fun VercelTokenConnectForm(
         )
         Spacer(Modifier.height(12.dp))
         ThemedActionButton(
-            text = if (isBusy) "CHECKING TOKEN" else "CONNECT SECURELY",
+            text = stringResource(if (isBusy) R.string.vercel_checking_token else R.string.vercel_connect_securely),
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 val pendingToken = token.trim()
@@ -577,12 +589,19 @@ private fun VercelTokenInstructions() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "How to get your token",
+                stringResource(R.string.vercel_how_to_get_token),
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
             )
-            VERCEL_TOKEN_STEPS.forEachIndexed { index, step ->
+            val steps = listOf(
+                stringResource(R.string.vercel_token_step_1),
+                stringResource(R.string.vercel_token_step_2),
+                stringResource(R.string.vercel_token_step_3),
+                stringResource(R.string.vercel_token_step_4),
+                stringResource(R.string.vercel_token_step_5),
+            )
+            steps.forEachIndexed { index, step ->
                 Row(
                     modifier = Modifier.semantics(mergeDescendants = true) {},
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -606,7 +625,7 @@ private fun VercelTokenInstructions() {
             }
         }
         ThemedActionButton(
-            text = "Open Vercel Tokens Page",
+            text = stringResource(R.string.vercel_open_tokens_page),
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 runCatching { uriHandler.openUri(VERCEL_TOKENS_URL) }
@@ -668,7 +687,7 @@ internal fun VercelAddAccountScreen(
             .testTag("workspace.hosting.addAccount"),
     ) {
         AppToolbar(
-            title = "Add Vercel Account",
+            title = stringResource(R.string.vercel_add_account_title),
             leading = {
                 AppToolbarAction(
                     onClick = {
@@ -678,7 +697,7 @@ internal fun VercelAddAccountScreen(
                     enabled = !isBusy,
                     testTag = "workspace.hosting.addAccount.back",
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to Vercel projects")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.vercel_back_cd))
                 }
             },
         )
@@ -702,10 +721,10 @@ internal fun VercelAddAccountScreen(
                 item(key = "form") {
                     OffsetPanel(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface) {
                         VercelTokenConnectForm(
-                            title = "Connect another account",
+                            title = stringResource(R.string.vercel_connect_another_account),
                             subtitle = activeAccount?.let {
-                                "${it.displayName} stays connected. Switch accounts from the Hosting menu."
-                            } ?: "Use a personal access token. It never appears again after saving.",
+                                stringResource(R.string.vercel_add_account_subtitle_named, it.displayName)
+                            } ?: stringResource(R.string.vercel_add_account_subtitle_default),
                             isBusy = isBusy,
                             error = error,
                             onConnect = onConnect,

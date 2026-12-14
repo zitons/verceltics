@@ -16,31 +16,6 @@ nonisolated enum CredentialCacheScope {
         )
     }
 
-    static func registrarAccount(_ account: RegistrarAccount) -> String {
-        fingerprint(
-            fields: [
-                "registrar-account",
-                account.id.uuidString.lowercased(),
-                account.provider.rawValue,
-                account.primaryCredential,
-                account.secondaryCredential ?? "",
-                canonicalMetadata(account.metadata)
-            ]
-        )
-    }
-
-    static func siteIntegrationAccount(_ account: SiteIntegrationAccount) -> String {
-        fingerprint(
-            fields: [
-                "site-integration-account",
-                account.id.uuidString.lowercased(),
-                account.provider.rawValue,
-                account.credential,
-                canonicalMetadata(account.metadata)
-            ]
-        )
-    }
-
     static func cloudflare(
         authenticationMode: CloudflareAuthenticationMode,
         email: String?,

@@ -83,7 +83,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import com.apoorvdarshan.verceltics.R
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
@@ -211,7 +214,7 @@ internal fun VercelAnalyticsScreen(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     fullWidth("edit-project") {
-                        androidx.compose.material3.TextButton(onClick = onEditProject) { Text("Edit project") }
+                        androidx.compose.material3.TextButton(onClick = onEditProject) { Text(stringResource(R.string.vercel_edit_project)) }
                     }
                     fullWidth("header") {
                         AnalyticsHeader(
@@ -230,9 +233,9 @@ internal fun VercelAnalyticsScreen(
                         state.error != null && !state.hasVisibleContent -> fullWidth("error-state") {
                             VercelEmptyState(
                                 icon = Icons.Rounded.Warning,
-                                title = "Couldn’t load data",
+                                title = stringResource(R.string.vercel_could_not_load_data),
                                 message = state.error,
-                                actionTitle = "Try again",
+                                actionTitle = stringResource(R.string.vercel_try_again),
                                 onAction = onRefresh,
                                 testTag = "workspace.hosting.analytics.errorState",
                             )
@@ -269,15 +272,18 @@ private fun LazyGridScope.analyticsContent(
 ) {
     when (analyticsFeedbackPresentation(state.error, state.unavailableMessage)) {
         AnalyticsFeedbackPresentation.ERROR -> fullWidth("error") {
+            val rangeLabel = state.displayedRange?.localizedShortLabel()
+            val environmentLabel = state.displayedEnvironment?.localizedControlLabel()
+            val staleMessage = if (rangeLabel != null && environmentLabel != null) {
+                "${state.error} ${stringResource(R.string.vercel_analytics_showing_last, rangeLabel, environmentLabel)}"
+            } else {
+                "${state.error} ${stringResource(R.string.vercel_analytics_showing_last_short)}"
+            }
             VercelFeedbackBanner(
-                title = "Analytics refresh failed",
-                message = vercelStaleAnalyticsMessage(
-                    error = checkNotNull(state.error),
-                    rangeLabel = state.displayedRange?.shortLabel,
-                    environmentLabel = state.displayedEnvironment?.controlLabel,
-                ),
+                title = stringResource(R.string.vercel_analytics_refresh_failed),
+                message = staleMessage,
                 tint = vercelWarningColor(),
-                actionTitle = "Retry",
+                actionTitle = stringResource(R.string.vercel_retry),
                 onAction = onRefresh,
                 testTag = "workspace.hosting.analytics.error",
             )
@@ -285,7 +291,7 @@ private fun LazyGridScope.analyticsContent(
 
         AnalyticsFeedbackPresentation.UNAVAILABLE -> fullWidth("unavailable") {
             VercelFeedbackBanner(
-                title = "Analytics unavailable",
+                title = stringResource(R.string.vercel_analytics_unavailable),
                 message = checkNotNull(state.unavailableMessage),
                 tint = MaterialTheme.colorScheme.primary,
                 icon = Icons.Rounded.BarChart,
@@ -470,7 +476,7 @@ private fun AnalyticsHeader(
                     modifier = Modifier.size(14.dp),
                 )
                 Text(
-                    "Updated ${vercelRelativeTime(updatedAt).replaceFirstChar { it.lowercase(locale) }}",
+                    stringResource(R.string.vercel_updated_at, vercelRelativeTime(updatedAt).replaceFirstChar { it.lowercase(locale) }),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -490,13 +496,13 @@ private fun AnalyticsFilters(
         val rangeMenu: @Composable (Modifier) -> Unit = { menuModifier ->
             AnalyticsMenu(
                 modifier = menuModifier,
-                value = state.selectedRange.controlLabel,
-                contentDescription = "Analytics range, ${state.selectedRange.controlLabel}",
+                value = state.selectedRange.localizedControlLabel(),
+                contentDescription = stringResource(R.string.vercel_range_cd, state.selectedRange.localizedControlLabel()),
                 icon = Icons.Rounded.CalendarMonth,
                 testTag = "workspace.hosting.analytics.range",
                 entries = VercelAnalyticsRange.entries.map { range ->
                     AnalyticsMenuEntry(
-                        label = range.menuLabel,
+                        label = range.localizedMenuLabel(),
                         isSelected = range == state.selectedRange,
                         isLocked = false,
                         testTag = "workspace.hosting.analytics.range.${range.shortLabel}",
@@ -508,13 +514,13 @@ private fun AnalyticsFilters(
         val environmentMenu: @Composable (Modifier) -> Unit = { menuModifier ->
             AnalyticsMenu(
                 modifier = menuModifier,
-                value = state.selectedEnvironment.controlLabel,
-                contentDescription = "Deployment environment, ${state.selectedEnvironment.controlLabel}",
+                value = state.selectedEnvironment.localizedControlLabel(),
+                contentDescription = stringResource(R.string.vercel_env_cd, state.selectedEnvironment.localizedControlLabel()),
                 icon = Icons.Rounded.Inventory2,
                 testTag = "workspace.hosting.analytics.environment",
                 entries = VercelAnalyticsEnvironment.entries.map { environment ->
                     AnalyticsMenuEntry(
-                        label = environment.menuLabel,
+                        label = environment.localizedMenuLabel(),
                         isSelected = environment == state.selectedEnvironment,
                         isLocked = false,
                         testTag = "workspace.hosting.analytics.environment.${environment.name.lowercase(Locale.ROOT)}",
@@ -525,10 +531,11 @@ private fun AnalyticsFilters(
         }
         val progress: @Composable () -> Unit = {
             if (state.isWorking) {
+                val refreshingCd = stringResource(R.string.vercel_refreshing_analytics_cd)
                 CircularProgressIndicator(
                     modifier = Modifier
                         .size(18.dp)
-                        .semantics { contentDescription = "Refreshing analytics" },
+                        .semantics { contentDescription = refreshingCd },
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -706,21 +713,21 @@ private data class AnalyticsStat(
 private fun AnalyticsStats(data: VercelAnalyticsDataUi, stacked: Boolean) {
     val stats = listOf(
         AnalyticsStat(
-            "Visitors",
+            stringResource(R.string.vercel_metric_visitors),
             formatVercelMetric(data.overview.visitors),
             vercelPercentChange(data.overview.visitors, data.previousOverview?.visitors),
             invert = false,
             icon = Icons.Rounded.Group,
         ),
         AnalyticsStat(
-            "Page Views",
+            stringResource(R.string.vercel_metric_page_views),
             formatVercelMetric(data.overview.pageViews),
             vercelPercentChange(data.overview.pageViews, data.previousOverview?.pageViews),
             invert = false,
             icon = Icons.Rounded.Visibility,
         ),
         AnalyticsStat(
-            "Bounce Rate",
+            stringResource(R.string.vercel_metric_bounce_rate),
             formatVercelBounceRate(data.overview.bounceRate),
             vercelBounceChange(data.overview.bounceRate, data.previousOverview?.bounceRate),
             invert = true,
@@ -782,13 +789,15 @@ private fun DeltaChip(change: Double?, invert: Boolean) {
         return
     }
     val color = if (tone == VercelDeltaTone.GOOD) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error
+    val improvedLabel = stringResource(R.string.vercel_delta_improved)
+    val worsenedLabel = stringResource(R.string.vercel_delta_worsened)
     Surface(
         shape = CircleShape,
         color = color.copy(alpha = 0.14f).compositeOver(MaterialTheme.colorScheme.surface),
         border = BorderStroke(0.5.dp, color.copy(alpha = 0.18f)),
         contentColor = color,
         modifier = Modifier.semantics {
-            stateDescription = if (tone == VercelDeltaTone.GOOD) "Improved" else "Worsened"
+            stateDescription = if (tone == VercelDeltaTone.GOOD) improvedLabel else worsenedLabel
         },
     ) {
         Row(
@@ -810,31 +819,31 @@ private fun DeltaChip(change: Double?, invert: Boolean) {
 private fun ProjectSnapshotPanel(project: VercelProjectUi, state: VercelAnalyticsUiState) {
     val details = state.projectDetails ?: project
     VercelInfoPanel(
-        title = "Project",
+        title = stringResource(R.string.vercel_detail_project),
         icon = Icons.Rounded.Folder,
         testTag = "workspace.hosting.analytics.overview",
     ) {
         VercelDetailRow(
             icon = Icons.Rounded.Layers,
-            title = "Scope",
-            value = (details.scope ?: project.scope)?.name ?: "Personal",
+            title = stringResource(R.string.vercel_detail_scope),
+            value = (details.scope ?: project.scope)?.name ?: stringResource(R.string.vercel_detail_personal),
         )
         VercelDetailRow(
             icon = Icons.Rounded.Inventory2,
-            title = "Framework",
-            value = (details.framework ?: project.framework)?.let(::prettyVercelFrameworkName) ?: "Not set",
+            title = stringResource(R.string.vercel_detail_framework),
+            value = (details.framework ?: project.framework)?.let(::prettyVercelFrameworkName) ?: stringResource(R.string.vercel_detail_not_set),
         )
         (details.repository ?: project.repository)?.let { repository ->
-            VercelDetailRow(icon = Icons.Rounded.Code, title = "Repository", value = repository)
+            VercelDetailRow(icon = Icons.Rounded.Code, title = stringResource(R.string.vercel_detail_repository), value = repository)
         }
         (details.lastDeployment ?: project.lastDeployment)?.let { deployment ->
             VercelDetailRow(
                 icon = Icons.Rounded.ChatBubble,
-                title = "Last Commit",
-                value = deployment.commitMessage ?: "No commit message",
+                title = stringResource(R.string.vercel_detail_last_commit),
+                value = deployment.commitMessage ?: stringResource(R.string.vercel_detail_no_commit_msg),
             )
             deployment.createdAtMillis?.let { createdAt ->
-                VercelDetailRow(icon = Icons.Rounded.Schedule, title = "Last Deploy", value = vercelRelativeTime(createdAt))
+                VercelDetailRow(icon = Icons.Rounded.Schedule, title = stringResource(R.string.vercel_detail_last_deploy), value = vercelRelativeTime(createdAt))
             }
         }
     }
@@ -843,7 +852,7 @@ private fun ProjectSnapshotPanel(project: VercelProjectUi, state: VercelAnalytic
 @Composable
 private fun DeploymentsPanel(state: VercelAnalyticsUiState, onOpenDeployment: (VercelDeploymentUi) -> Unit) {
     VercelInfoPanel(
-        title = "Recent Deployments",
+        title = stringResource(R.string.vercel_recent_deployments),
         icon = Icons.Rounded.Inventory2,
         testTag = "workspace.hosting.analytics.deployments",
     ) {
@@ -852,8 +861,8 @@ private fun DeploymentsPanel(state: VercelAnalyticsUiState, onOpenDeployment: (V
                 DeploymentRow(deployment, onOpenDeployment)
             }
 
-            state.isContextLoading && !state.hasLoadedContext -> InfoPanelMessage("Loading deployments")
-            else -> InfoPanelMessage("No deployments returned")
+            state.isContextLoading && !state.hasLoadedContext -> InfoPanelMessage(stringResource(R.string.vercel_loading_deployments))
+            else -> InfoPanelMessage(stringResource(R.string.vercel_no_deployments))
         }
     }
 }
@@ -927,19 +936,19 @@ private fun DeploymentRow(deployment: VercelDeploymentUi, onOpenDeployment: (Ver
 @Composable
 private fun DomainsPanel(domains: List<String>, onOpenUrl: (String) -> Unit) {
     VercelInfoPanel(
-        title = "Domains",
+        title = stringResource(R.string.vercel_domains_title),
         icon = Icons.Rounded.Language,
         testTag = "workspace.hosting.analytics.domains",
     ) {
         if (domains.isEmpty()) {
-            InfoPanelMessage("No verified domains returned")
+            InfoPanelMessage(stringResource(R.string.vercel_no_verified_domains))
         } else {
             domains.take(8).forEach { domain ->
                 val isVercel = isVercelAliasDomain(domain)
                 val url = vercelWebsiteUrl(domain)
                 VercelDetailRow(
                     icon = if (isVercel) Icons.Rounded.Public else Icons.Rounded.Verified,
-                    title = if (isVercel) "Vercel Alias" else "Custom Domain",
+                    title = stringResource(if (isVercel) R.string.vercel_domain_vercel_alias else R.string.vercel_domain_custom),
                     value = domain,
                     onClick = url?.let { { onOpenUrl(it) } },
                     testTag = "workspace.hosting.analytics.domain.$domain",
@@ -1031,21 +1040,36 @@ private fun breakdownIcon(title: String): ImageVector = when (title) {
 
 @Composable
 private fun AnalyticsBreakdownPanel(section: AnalyticsBreakdownSection) {
+    val localizedTitle = when (section.title) {
+        "Pages" -> stringResource(R.string.vercel_breakdown_pages)
+        "Routes" -> stringResource(R.string.vercel_breakdown_routes)
+        "Hostnames" -> stringResource(R.string.vercel_breakdown_hostnames)
+        "Referrers" -> stringResource(R.string.vercel_breakdown_referrers)
+        "UTM Parameters" -> stringResource(R.string.vercel_breakdown_utm)
+        "Countries" -> stringResource(R.string.vercel_breakdown_countries)
+        "Devices" -> stringResource(R.string.vercel_breakdown_devices)
+        "Browsers" -> stringResource(R.string.vercel_breakdown_browsers)
+        "Operating Systems" -> stringResource(R.string.vercel_breakdown_os)
+        "Events" -> stringResource(R.string.vercel_breakdown_events)
+        "Flags" -> stringResource(R.string.vercel_breakdown_flags)
+        "Query Parameters" -> stringResource(R.string.vercel_breakdown_query_params)
+        else -> section.title
+    }
     VercelInfoPanel(
-        title = section.title,
+        title = localizedTitle,
         icon = breakdownIcon(section.title),
         testTag = "workspace.hosting.analytics.breakdown.${section.title.lowercase(Locale.ROOT).replace(' ', '-')}",
         trailing = {
             Row {
                 Text(
-                    "VIEWS",
+                    stringResource(R.string.vercel_breakdown_col_views),
                     modifier = Modifier.width(54.dp),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.End,
                 )
                 Text(
-                    "VISITORS",
+                    stringResource(R.string.vercel_breakdown_col_visitors),
                     modifier = Modifier.width(64.dp),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1057,6 +1081,16 @@ private fun AnalyticsBreakdownPanel(section: AnalyticsBreakdownSection) {
         if (section.items.isEmpty()) {
             val lockedTitle = section.lockedTitle
             if (lockedTitle != null) {
+                val localizedLockedTitle = when (lockedTitle) {
+                    "Upgrade to Web Analytics Plus" -> stringResource(R.string.vercel_upgrade_analytics_plus)
+                    "Requires a Vercel plan with 3- or 12-month history" -> stringResource(R.string.vercel_requires_long_history)
+                    else -> lockedTitle
+                }
+                val localizedLockedSubtitle = when (section.lockedSubtitle) {
+                    "to access this feature" -> stringResource(R.string.vercel_access_feature)
+                    "Upgrade your Vercel plan", null -> stringResource(R.string.vercel_upgrade_vercel_plan)
+                    else -> section.lockedSubtitle
+                }
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1066,20 +1100,20 @@ private fun AnalyticsBreakdownPanel(section: AnalyticsBreakdownSection) {
                 ) {
                     Icon(Icons.Rounded.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        lockedTitle,
+                        localizedLockedTitle,
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        section.lockedSubtitle ?: "Upgrade your Vercel plan",
+                        localizedLockedSubtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                 }
             } else {
-                InfoPanelMessage("No data available")
+                InfoPanelMessage(stringResource(R.string.vercel_no_data_available))
             }
         } else {
             val maximumVisitors = section.items.maxOf(VercelAnalyticsBreakdownUi::visitors).coerceAtLeast(1L)
@@ -1096,7 +1130,9 @@ private fun AnalyticsBreakdownPanel(section: AnalyticsBreakdownSection) {
 private fun BreakdownRow(item: VercelAnalyticsBreakdownUi, section: AnalyticsBreakdownSection, maximumVisitors: Long) {
     val fraction = (item.visitors.toFloat() / maximumVisitors.toFloat()).coerceIn(0f, 1f)
     val barColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.13f)
-    val label = vercelBreakdownLabel(item.key, section.emptyLabel, section.isCountry)
+    val localizedEmptyLabel = if (section.emptyLabel == "Direct") stringResource(R.string.vercel_breakdown_direct) else section.emptyLabel
+    val label = vercelBreakdownLabel(item.key, localizedEmptyLabel, section.isCountry)
+        .let { if (it == "Unknown") stringResource(R.string.vercel_unknown) else it }
     Row(
         modifier = Modifier
             .fillMaxWidth()

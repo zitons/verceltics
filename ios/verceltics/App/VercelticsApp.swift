@@ -5,8 +5,6 @@ struct VercelticsApp: App {
     @State private var authManager: AuthManager
     @State private var appUpdateChecker: AppUpdateChecker
     @State private var appearanceStore: AppAppearanceStore
-    @State private var registrarStore: RegistrarStore
-    @State private var siteStore: SiteStore
     @State private var firstLaunchExperience: FirstLaunchExperienceStore
     @State private var developerWelcome: DeveloperWelcomeStore
 
@@ -26,41 +24,25 @@ struct VercelticsApp: App {
         _developerWelcome = State(initialValue: DeveloperWelcomeStore())
 
 #if DEBUG
-        if AppDebugFixtures.usesIsolatedAccountStores {
+        if AppDebugFixtures.usesIsolatedAccountStores || isolatesServices {
             _authManager = State(initialValue: AuthManager(ephemeralAccounts: []))
-            _registrarStore = State(initialValue: RegistrarStore(ephemeralAccounts: []))
-            _siteStore = State(initialValue: AppDebugFixtures.makeSiteStore())
-        } else if isolatesServices {
-            _authManager = State(initialValue: AuthManager(ephemeralAccounts: []))
-            _registrarStore = State(initialValue: RegistrarStore(ephemeralAccounts: []))
-            _siteStore = State(initialValue: UITestEnvironment.usesSampleSite
-                ? AppDebugFixtures.sampleSiteStore()
-                : SiteStore(ephemeralAccounts: []))
         } else {
             _authManager = State(initialValue: AuthManager())
-            _registrarStore = State(initialValue: RegistrarStore())
-            _siteStore = State(initialValue: SiteStore())
         }
 #else
         _authManager = State(initialValue: AuthManager())
-        _registrarStore = State(initialValue: RegistrarStore())
-        _siteStore = State(initialValue: SiteStore())
 #endif
     }
 
     private var hasAnyConnection: Bool {
         !authManager.accounts.isEmpty
-            || !registrarStore.accounts.isEmpty
-            || !siteStore.accounts.isEmpty
     }
 
     var body: some Scene {
         WindowGroup {
             Group {
 #if DEBUG
-                if AppDebugFixtures.showsRegistrarDomain {
-                    AppDebugFixtures.registrarDomainView
-                } else if AppDebugFixtures.showsMainNavigation {
+                if AppDebugFixtures.showsMainNavigation {
                     AppDebugFixtures.mainNavigationView
                 } else {
                     appContent
@@ -72,8 +54,6 @@ struct VercelticsApp: App {
             .environment(authManager)
             .environment(appUpdateChecker)
             .environment(appearanceStore)
-            .environment(registrarStore)
-            .environment(siteStore)
             .environment(developerWelcome)
             .preferredColorScheme(appearanceStore.selection.preferredColorScheme)
         }
