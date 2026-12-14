@@ -10,7 +10,8 @@
             "value": "托管平台"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "About": {
       "extractionState": "manual",
@@ -164,7 +165,8 @@
             "value": "开源项目"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Check your whole stack. Close the laptop.": {
       "extractionState": "manual",
@@ -461,7 +463,8 @@
             "value": "访客数"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Page Views": {
       "extractionState": "manual",
@@ -472,7 +475,8 @@
             "value": "页面浏览量"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Bounce Rate": {
       "extractionState": "manual",
@@ -494,7 +498,8 @@
             "value": "页面"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Referrers": {
       "extractionState": "manual",
@@ -637,7 +642,8 @@
             "value": "项目设置"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Environment Variables": {
       "extractionState": "manual",
@@ -648,7 +654,8 @@
             "value": "环境变量"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Deployment": {
       "extractionState": "manual",
@@ -802,7 +809,8 @@
             "value": "重新部署"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Action failed": {
       "extractionState": "manual",
@@ -824,7 +832,8 @@
             "value": "重新部署 %@？"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Creates a new deployment from this deployment's source and configuration.": {
       "extractionState": "manual",
@@ -901,7 +910,8 @@
             "value": "删除部署"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Keep Deployment": {
       "extractionState": "manual",
@@ -967,7 +977,8 @@
             "value": "域名区域"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Workers": {
       "extractionState": "manual",
@@ -978,7 +989,8 @@
             "value": "Workers"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Storage": {
       "extractionState": "manual",
@@ -1011,7 +1023,8 @@
             "value": "DNS 记录"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "SSL/TLS": {
       "extractionState": "manual",
@@ -1352,7 +1365,8 @@
             "value": "版本 %@"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Unable to check right now": {
       "extractionState": "manual",
@@ -1484,7 +1498,8 @@
             "value": "继续"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Default": {
       "extractionState": "manual",
@@ -1495,7 +1510,8 @@
             "value": "默认"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Enabled": {
       "extractionState": "manual",
@@ -1561,7 +1577,8 @@
             "value": "类型"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Name": {
       "extractionState": "manual",
@@ -1693,7 +1710,8 @@
             "value": "内容类型"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "CONTENT": {
       "extractionState": "manual",
@@ -1715,7 +1733,8 @@
             "value": "内容类型"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "URL": {
       "extractionState": "manual",
@@ -1759,7 +1778,8 @@
             "value": "版本"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Settings": {
       "extractionState": "manual",
@@ -1770,7 +1790,8 @@
             "value": "设置"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "SETTINGS": {
       "extractionState": "manual",
@@ -1781,7 +1802,8 @@
             "value": "设置"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Loading dashboard": {
       "extractionState": "manual",
@@ -2067,7 +2089,8 @@
             "value": "开源项目"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Open the GitHub repository": {
       "extractionState": "manual",
@@ -2298,7 +2321,8 @@
             "value": "托管平台"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Vercel token": {
       "extractionState": "manual",
@@ -2507,7 +2531,8 @@
             "value": "删除部署"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Retry deployment": {
       "extractionState": "manual",
@@ -2562,7 +2587,8 @@
             "value": "项目设置"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Project domains": {
       "extractionState": "manual",
@@ -2727,7 +2753,8 @@
             "value": "环境变量"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Environment keys": {
       "extractionState": "manual",
@@ -2980,7 +3007,8 @@
             "value": "浏览量"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "VIEWS": {
       "extractionState": "manual",
@@ -3002,7 +3030,8 @@
             "value": "访客"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "No %@ data": {
       "extractionState": "manual",
@@ -3112,7 +3141,8 @@
             "value": "查询参数"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "to access this feature": {
       "extractionState": "manual",
@@ -3420,7 +3450,8 @@
             "value": "域名区"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "ZONE": {
       "extractionState": "manual",
@@ -3431,7 +3462,8 @@
             "value": "域名区"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Zone": {
       "extractionState": "manual",
@@ -3442,7 +3474,8 @@
             "value": "域名区"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Zone ID": {
       "extractionState": "manual",
@@ -3508,7 +3541,8 @@
             "value": "域名区模式"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "ZONE MODE": {
       "extractionState": "manual",
@@ -3519,7 +3553,8 @@
             "value": "域名区模式"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Zone mode & TTL": {
       "extractionState": "manual",
@@ -3607,7 +3642,8 @@
             "value": "WORKERS"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Worker operations": {
       "extractionState": "manual",
@@ -3673,7 +3709,8 @@
             "value": "PAGES"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Pages projects": {
       "extractionState": "manual",
@@ -3926,7 +3963,8 @@
             "value": "DNS 记录"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "DNS settings": {
       "extractionState": "manual",
@@ -4157,7 +4195,8 @@
             "value": "域名服务器"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Name servers": {
       "extractionState": "manual",
@@ -4168,7 +4207,8 @@
             "value": "域名服务器"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Nameserver TTL": {
       "extractionState": "manual",
@@ -4498,7 +4538,8 @@
             "value": "清除缓存"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Purge cache": {
       "extractionState": "manual",
@@ -4509,7 +4550,8 @@
             "value": "清除缓存"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Purge scope": {
       "extractionState": "manual",
@@ -6291,7 +6333,8 @@
             "value": "危险操作区"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Danger Zone": {
       "extractionState": "manual",
@@ -6302,7 +6345,8 @@
             "value": "危险操作区"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Cloudflare R2 bucket": {
       "extractionState": "manual",
@@ -6357,7 +6401,8 @@
             "value": "删除存储桶"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Delete bucket": {
       "extractionState": "manual",
@@ -6368,7 +6413,8 @@
             "value": "删除存储桶"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Delete this R2 bucket?": {
       "extractionState": "manual",
@@ -6753,7 +6799,8 @@
             "value": "删除命名空间"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Delete namespace": {
       "extractionState": "manual",
@@ -6764,7 +6811,8 @@
             "value": "删除命名空间"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Delete this KV namespace?": {
       "extractionState": "manual",
@@ -6940,7 +6988,8 @@
             "value": "删除数据库"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Delete database": {
       "extractionState": "manual",
@@ -6951,7 +7000,8 @@
             "value": "删除数据库"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Delete this D1 database?": {
       "extractionState": "manual",
@@ -7160,7 +7210,8 @@
             "value": "操作者"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "Email": {
       "extractionState": "manual",
@@ -7820,7 +7871,8 @@
             "value": "查询参数"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "OPTIONAL REQUEST HEADERS": {
       "extractionState": "manual",
@@ -7864,7 +7916,8 @@
             "value": "结构化数据"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "STRUCTURED DATA": {
       "extractionState": "manual",
@@ -7875,7 +7928,8 @@
             "value": "结构化数据"
           }
         }
-      }
+      },
+      "shouldGenerateSymbol": false
     },
     "RAW RETURNED CONFIGURATION": {
       "extractionState": "manual",
