@@ -224,6 +224,65 @@ actor VercelAPI {
         return response ?? []
     }
 
+    func redeployDeployment(
+        projectName: String,
+        deploymentId: String,
+        target: String?,
+        teamId: String?
+    ) async throws {
+        let trimmedID = deploymentId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedID.isEmpty else {
+            throw APIError.incompleteResponse("Missing deployment identifier.")
+        }
+        var items = projectQueryItems(teamId: teamId)
+        items.append(URLQueryItem(name: "forceNew", value: "1"))
+
+        var payload: [String: Any] = [
+            "name": projectName,
+            "deploymentId": trimmedID
+        ]
+        if let target = target?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+           target == "production" || target == "staging" {
+            payload["target"] = target
+        }
+        let body = try JSONSerialization.data(withJSONObject: payload)
+        _ = try await send(
+            base: "https://api.vercel.com",
+            path: "/v13/deployments",
+            method: "POST",
+            queryItems: items,
+            body: body
+        )
+    }
+
+    func cancelDeployment(id: String, teamId: String?) async throws {
+        let trimmedID = id.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedID.isEmpty else {
+            throw APIError.incompleteResponse("Missing deployment identifier.")
+        }
+        let safeID = trimmedID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? trimmedID
+        _ = try await send(
+            base: "https://api.vercel.com",
+            path: "/v12/deployments/\(safeID)/cancel",
+            method: "PATCH",
+            queryItems: projectQueryItems(teamId: teamId)
+        )
+    }
+
+    func deleteDeployment(id: String, teamId: String?) async throws {
+        let trimmedID = id.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedID.isEmpty else {
+            throw APIError.incompleteResponse("Missing deployment identifier.")
+        }
+        let safeID = trimmedID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? trimmedID
+        _ = try await send(
+            base: "https://api.vercel.com",
+            path: "/v13/deployments/\(safeID)",
+            method: "DELETE",
+            queryItems: projectQueryItems(teamId: teamId)
+        )
+    }
+
     // MARK: - Analytics
 
     func fetchOverview(projectId: String, teamId: String?, from: String, to: String, environment: String?) async throws -> AnalyticsOverview {
@@ -343,6 +402,21 @@ actor VercelAPI {
     }
 
     private func request<T: Decodable>(base: String, path: String, queryItems: [URLQueryItem] = []) async throws -> T {
+        let data = try await send(base: base, path: path, queryItems: queryItems)
+        do {
+            return try decoder.decode(T.self, from: data)
+        } catch {
+            throw APIError.decodingError(error)
+        }
+    }
+
+    private func send(
+        base: String,
+        path: String,
+        method: String = "GET",
+        queryItems: [URLQueryItem] = [],
+        body: Data? = nil
+    ) async throws -> Data {
         guard var components = URLComponents(string: base + path) else {
             throw APIError.networkError(URLError(.badURL))
         }
@@ -353,7 +427,12 @@ actor VercelAPI {
             throw APIError.networkError(URLError(.badURL))
         }
         var request = URLRequest(url: url)
+        request.httpMethod = method
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if let body {
+            request.httpBody = body
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
 
         let (data, response): (Data, URLResponse)
         do {
@@ -378,10 +457,6 @@ actor VercelAPI {
             throw APIError.serverError(http.statusCode)
         }
 
-        do {
-            return try decoder.decode(T.self, from: data)
-        } catch {
-            throw APIError.decodingError(error)
-        }
+        return data
     }
 }

@@ -342,6 +342,13 @@ fun VercelWorkspaceScreen(
                 onRefresh = vercelConnectionViewModel::refreshDeploymentEvents,
                 onOpenUrl = openUrl,
                 modifier = modifier,
+                onRedeploy = vercelConnectionViewModel::redeployDeployment,
+                onCancelDeployment = vercelConnectionViewModel::cancelDeployment,
+                onDeleteDeployment = {
+                    vercelConnectionViewModel.deleteDeployment {
+                        selectedDeploymentId = null
+                    }
+                },
             )
 
             selectedProject != null && isEditingProject -> androidx.compose.runtime.key(selectedProject.id, state.activeAccountId) {

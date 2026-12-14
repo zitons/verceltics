@@ -2,6 +2,7 @@ package com.apoorvdarshan.verceltics.data.vercel
 
 import com.apoorvdarshan.verceltics.data.account.SecretValue
 import com.apoorvdarshan.verceltics.data.network.*
+import java.util.Locale
 
 /** Only editable settings are sent back; credentials and environment values are never returned. */
 data class VercelEditableProject(
@@ -71,6 +72,35 @@ class VercelProjectEditorApi(private val transport: ProviderHttpsTransport = Sec
         }
         return request.map { Unit }
     }
+
+    fun redeployDeployment(
+        token: SecretValue,
+        projectName: String,
+        deploymentId: String,
+        target: String?,
+        teamId: String?,
+    ): CancelableCall<Unit> {
+        val targetValue = target?.trim()?.lowercase(Locale.ROOT)?.takeIf { it == "production" || it == "staging" }
+        val fields = buildList {
+            add("name" to projectName)
+            add("deploymentId" to segment(deploymentId))
+            if (targetValue != null) add("target" to targetValue)
+        }
+        return call(
+            token = token,
+            method = "POST",
+            path = "/v13/deployments",
+            teamId = teamId,
+            body = jsonObjectOf(*fields.toTypedArray()),
+            query = listOf("forceNew" to "1"),
+        ).map { Unit }
+    }
+
+    fun cancelDeployment(token: SecretValue, deploymentId: String, teamId: String?): CancelableCall<Unit> =
+        call(token, "PATCH", "/v12/deployments/${segment(deploymentId)}/cancel", teamId).map { Unit }
+
+    fun deleteDeployment(token: SecretValue, deploymentId: String, teamId: String?): CancelableCall<Unit> =
+        call(token, "DELETE", "/v13/deployments/${segment(deploymentId)}", teamId).map { Unit }
 
     private fun call(token: SecretValue, method: String, path: String, teamId: String?, body: ProviderJsonValue.Obj? = null,
         query: List<Pair<String, String>> = emptyList()): CancelableCall<ProviderJsonValue> {

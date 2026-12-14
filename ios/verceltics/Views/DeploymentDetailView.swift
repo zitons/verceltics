@@ -14,6 +14,9 @@ final class DeploymentDetailViewModel {
     var events: [DeploymentEvent] = []
     var isLoadingEvents = true
     var error: String?
+    var isMutating = false
+    var actionError: String?
+    var actionSuccessMessage: String?
     private(set) var hasLoadedEvents = false
     private var loadGeneration = 0
 
@@ -79,11 +82,103 @@ final class DeploymentDetailViewModel {
         if generation == loadGeneration { isLoadingEvents = false }
     }
 
+    func redeploy(
+        token: String,
+        projectName: String,
+        deployment: RecentDeployment,
+        teamId: String?
+    ) async -> Bool {
+        guard let deploymentId = deployment.uid?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !deploymentId.isEmpty else {
+            actionError = "This deployment does not include a deployment identifier."
+            return false
+        }
+        isMutating = true
+        actionError = nil
+        actionSuccessMessage = nil
+        defer { isMutating = false }
+
+        do {
+            try await VercelAPI(token: token).redeployDeployment(
+                projectName: projectName,
+                deploymentId: deploymentId,
+                target: deployment.target,
+                teamId: teamId
+            )
+            actionSuccessMessage = "Redeployment queued for \(projectName)."
+            return true
+        } catch is CancellationError {
+            return false
+        } catch {
+            actionError = error.localizedDescription
+            return false
+        }
+    }
+
+    func cancel(
+        token: String,
+        deployment: RecentDeployment,
+        teamId: String?
+    ) async -> Bool {
+        guard let deploymentId = deployment.uid?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !deploymentId.isEmpty else {
+            actionError = "This deployment does not include a deployment identifier."
+            return false
+        }
+        isMutating = true
+        actionError = nil
+        actionSuccessMessage = nil
+        defer { isMutating = false }
+
+        do {
+            try await VercelAPI(token: token).cancelDeployment(id: deploymentId, teamId: teamId)
+            actionSuccessMessage = "Deployment cancellation requested."
+            return true
+        } catch is CancellationError {
+            return false
+        } catch {
+            actionError = error.localizedDescription
+            return false
+        }
+    }
+
+    func delete(
+        token: String,
+        deployment: RecentDeployment,
+        teamId: String?
+    ) async -> Bool {
+        guard let deploymentId = deployment.uid?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !deploymentId.isEmpty else {
+            actionError = "This deployment does not include a deployment identifier."
+            return false
+        }
+        isMutating = true
+        actionError = nil
+        actionSuccessMessage = nil
+        defer { isMutating = false }
+
+        do {
+            try await VercelAPI(token: token).deleteDeployment(id: deploymentId, teamId: teamId)
+            return true
+        } catch is CancellationError {
+            return false
+        } catch {
+            actionError = error.localizedDescription
+            return false
+        }
+    }
+
     private static func cacheKey(token: String, teamId: String?, idOrUrl: String) -> String {
         CredentialCacheScope.fingerprint(fields: [
             "vercel-deployment-events", token, teamId ?? "", idOrUrl
         ])
     }
+}
+
+private enum DeploymentPendingAction {
+    case redeploy
+    case cancel
+    case delete
 }
 
 struct DeploymentDetailView: View {
@@ -92,7 +187,9 @@ struct DeploymentDetailView: View {
 
     @Environment(AuthManager.self) private var authManager
     @Environment(\.horizontalSizeClass) private var hSize
+    @Environment(\.dismiss) private var dismiss
     @State private var vm: DeploymentDetailViewModel
+    @State private var pendingAction: DeploymentPendingAction?
 
     init(project: Project, deployment: RecentDeployment, initialToken: String? = nil) {
         self.project = project
@@ -125,6 +222,39 @@ struct DeploymentDetailView: View {
         }
         .refreshable {
             await loadEvents(forceRefresh: true)
+        }
+        .confirmationDialog(
+            confirmationTitle,
+            isPresented: Binding(
+                get: { pendingAction != nil },
+                set: { if !$0 { pendingAction = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            if let action = pendingAction {
+                switch action {
+                case .redeploy:
+                    Button("Redeploy") {
+                        pendingAction = nil
+                        Task { await performRedeploy() }
+                    }
+                case .cancel:
+                    Button("Cancel Deployment", role: .destructive) {
+                        pendingAction = nil
+                        Task { await performCancel() }
+                    }
+                case .delete:
+                    Button("Delete Deployment", role: .destructive) {
+                        pendingAction = nil
+                        Task { await performDelete() }
+                    }
+                }
+                Button("Keep Deployment", role: .cancel) {
+                    pendingAction = nil
+                }
+            }
+        } message: {
+            Text(confirmationMessage)
         }
     }
 
@@ -184,6 +314,41 @@ struct DeploymentDetailView: View {
                 if let inspectorURL = deployment.inspectorUrl.flatMap(URL.init(string:)) {
                     openButton("Inspect", icon: "magnifyingglass", url: inspectorURL)
                 }
+            }
+
+            if canMutateDeployment {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        actionButton("Redeploy", icon: "arrow.clockwise", tint: AppTheme.textPrimary) {
+                            pendingAction = .redeploy
+                        }
+
+                        if isCancellableDeployment {
+                            actionButton("Cancel", icon: "xmark.circle", tint: AppTheme.warning) {
+                                pendingAction = .cancel
+                            }
+                        }
+
+                        actionButton("Delete", icon: "trash", tint: AppTheme.danger) {
+                            pendingAction = .delete
+                        }
+                    }
+                }
+            }
+
+            if let actionError = vm.actionError {
+                AppFeedbackBanner(
+                    title: "Action failed",
+                    message: actionError,
+                    tint: AppTheme.danger
+                )
+            } else if let actionSuccessMessage = vm.actionSuccessMessage {
+                AppFeedbackBanner(
+                    title: "Done",
+                    message: actionSuccessMessage,
+                    icon: "checkmark.circle.fill",
+                    tint: AppTheme.success
+                )
             }
         }
         .padding(18)
@@ -289,10 +454,81 @@ struct DeploymentDetailView: View {
         }
     }
 
+    private var canMutateDeployment: Bool {
+        !(deployment.uid?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+    }
+
+    private var isCancellableDeployment: Bool {
+        ["BUILDING", "INITIALIZING", "QUEUED"].contains(deployment.displayState.uppercased())
+    }
+
+    private var confirmationTitle: String {
+        switch pendingAction {
+        case .redeploy:
+            return "Redeploy \(project.name)?"
+        case .cancel:
+            return "Cancel this deployment?"
+        case .delete:
+            return "Delete this deployment?"
+        case nil:
+            return ""
+        }
+    }
+
+    private var confirmationMessage: String {
+        switch pendingAction {
+        case .redeploy:
+            return "Creates a new deployment from this deployment's source and configuration."
+        case .cancel:
+            return "Stops the in-progress build for this deployment."
+        case .delete:
+            return "Permanently removes this deployment from Vercel."
+        case nil:
+            return ""
+        }
+    }
+
     private var repositoryName: String? {
         guard let org = deployment.meta?.githubOrg,
               let repo = deployment.meta?.githubRepo else { return nil }
         return "\(org)/\(repo)"
+    }
+
+    private func performRedeploy() async {
+        guard let token = authManager.token else { return }
+        let ok = await vm.redeploy(
+            token: token,
+            projectName: project.name,
+            deployment: deployment,
+            teamId: project.teamId
+        )
+        if ok {
+            await loadEvents(forceRefresh: true)
+        }
+    }
+
+    private func performCancel() async {
+        guard let token = authManager.token else { return }
+        let ok = await vm.cancel(
+            token: token,
+            deployment: deployment,
+            teamId: project.teamId
+        )
+        if ok {
+            await loadEvents(forceRefresh: true)
+        }
+    }
+
+    private func performDelete() async {
+        guard let token = authManager.token else { return }
+        let ok = await vm.delete(
+            token: token,
+            deployment: deployment,
+            teamId: project.teamId
+        )
+        if ok {
+            dismiss()
+        }
     }
 
     private func loadEvents(forceRefresh: Bool = false) async {
@@ -408,6 +644,35 @@ struct DeploymentDetailView: View {
             .overlay(Capsule().strokeBorder(AppTheme.stroke, lineWidth: 0.5))
         }
         .buttonStyle(PressScaleButtonStyle())
+    }
+
+    private func actionButton(
+        _ title: String,
+        icon: String,
+        tint: Color,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                if vm.isMutating {
+                    ProgressView()
+                        .controlSize(.mini)
+                } else {
+                    Image(systemName: icon)
+                        .font(.system(size: 10, weight: .semibold))
+                }
+                Text(title)
+                    .font(.system(size: 13, weight: .bold))
+            }
+            .foregroundStyle(tint)
+            .padding(.horizontal, 13)
+            .padding(.vertical, 9)
+            .background(AppTheme.surfaceRaised)
+            .clipShape(Capsule())
+            .overlay(Capsule().strokeBorder(AppTheme.stroke, lineWidth: 0.5))
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .disabled(vm.isMutating)
     }
 
     private func statusPill(_ state: String) -> some View {

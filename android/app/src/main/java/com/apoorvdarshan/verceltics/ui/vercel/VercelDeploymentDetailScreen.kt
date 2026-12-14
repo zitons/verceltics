@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +22,10 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.CallSplit
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.ChatBubble
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.Person
@@ -36,8 +40,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -62,6 +70,8 @@ import com.apoorvdarshan.verceltics.ui.components.AppPullToRefresh
 import com.apoorvdarshan.verceltics.ui.components.AppToolbar
 import com.apoorvdarshan.verceltics.ui.components.AppToolbarAction
 import com.apoorvdarshan.verceltics.ui.components.OffsetPanel
+import com.apoorvdarshan.verceltics.ui.components.ThemedActionTone
+import com.apoorvdarshan.verceltics.ui.components.ThemedAlertDialog
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -76,6 +86,15 @@ const val VERCEL_MAX_RENDERED_EVENTS: Int = 80
  * Pull down to reload the events (iOS `.refreshable`). Regular-width windows center the page at
  * 920dp and put the details beside the events when both columns fit; phones stack them.
  */
+private enum class DeploymentPendingAction {
+    REDEPLOY,
+    CANCEL,
+    DELETE,
+}
+
+private fun isCancellableVercelDeployment(state: String): Boolean =
+    state.uppercase(Locale.ROOT) in setOf("BUILDING", "INITIALIZING", "QUEUED")
+
 @Composable
 fun VercelDeploymentDetailScreen(
     project: VercelProjectUi,
@@ -85,7 +104,11 @@ fun VercelDeploymentDetailScreen(
     onRefresh: () -> Unit,
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onRedeploy: (() -> Unit)? = null,
+    onCancelDeployment: (() -> Unit)? = null,
+    onDeleteDeployment: (() -> Unit)? = null,
 ) {
+    var pendingAction by remember(deployment.id) { mutableStateOf<DeploymentPendingAction?>(null) }
     val haptic = LocalHapticFeedback.current
     val timeFormat = remember { DateFormat.getTimeInstance(DateFormat.MEDIUM) }
     Column(
@@ -162,7 +185,19 @@ fun VercelDeploymentDetailScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    item(key = "header") { DeploymentHeader(project, deployment, onOpenUrl) }
+                    item(key = "header") {
+                        DeploymentHeader(
+                            project = project,
+                            deployment = deployment,
+                            state = state,
+                            onOpenUrl = onOpenUrl,
+                            onRequestRedeploy = onRedeploy?.let { { pendingAction = DeploymentPendingAction.REDEPLOY } },
+                            onRequestCancel = onCancelDeployment
+                                ?.takeIf { isCancellableVercelDeployment(deployment.state) }
+                                ?.let { { pendingAction = DeploymentPendingAction.CANCEL } },
+                            onRequestDelete = onDeleteDeployment?.let { { pendingAction = DeploymentPendingAction.DELETE } },
+                        )
+                    }
                     if (twoColumns) {
                         // iOS regular width: a fixed details column beside the build events.
                         item(key = "columns") {
@@ -195,7 +230,49 @@ fun VercelDeploymentDetailScreen(
             }
         }
     }
+
+    pendingAction?.let { action ->
+        val (title, message, confirmText, confirmTone) = when (action) {
+            DeploymentPendingAction.REDEPLOY -> Quadruple(
+                "Redeploy ${project.name}?",
+                "Creates a new deployment from this deployment's source and configuration.",
+                "REDEPLOY",
+                ThemedActionTone.PRIMARY,
+            )
+            DeploymentPendingAction.CANCEL -> Quadruple(
+                "Cancel this deployment?",
+                "Stops the in-progress build for this deployment.",
+                "CANCEL DEPLOYMENT",
+                ThemedActionTone.DESTRUCTIVE,
+            )
+            DeploymentPendingAction.DELETE -> Quadruple(
+                "Delete this deployment?",
+                "Permanently removes this deployment from Vercel.",
+                "DELETE DEPLOYMENT",
+                ThemedActionTone.DESTRUCTIVE,
+            )
+        }
+        ThemedAlertDialog(
+            onDismissRequest = { pendingAction = null },
+            title = title,
+            message = message,
+            confirmText = confirmText,
+            confirmTone = confirmTone,
+            dismissText = "KEEP DEPLOYMENT",
+            onConfirm = {
+                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                pendingAction = null
+                when (action) {
+                    DeploymentPendingAction.REDEPLOY -> onRedeploy?.invoke()
+                    DeploymentPendingAction.CANCEL -> onCancelDeployment?.invoke()
+                    DeploymentPendingAction.DELETE -> onDeleteDeployment?.invoke()
+                }
+            },
+        )
+    }
 }
+
+private data class Quadruple<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
 @Composable
 private fun DeploymentEvents(
@@ -279,7 +356,11 @@ private fun DeploymentEvents(
 private fun DeploymentHeader(
     project: VercelProjectUi,
     deployment: VercelDeploymentUi,
+    state: VercelDeploymentDetailUiState,
     onOpenUrl: (String) -> Unit,
+    onRequestRedeploy: (() -> Unit)?,
+    onRequestCancel: (() -> Unit)?,
+    onRequestDelete: (() -> Unit)?,
 ) {
     OffsetPanel(
         modifier = Modifier.fillMaxWidth(),
@@ -325,6 +406,94 @@ private fun DeploymentHeader(
                     }
                 }
             }
+            if (onRequestRedeploy != null || onRequestCancel != null || onRequestDelete != null) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    onRequestRedeploy?.let { onClick ->
+                        DeploymentActionButton(
+                            title = "Redeploy",
+                            icon = Icons.Rounded.Refresh,
+                            enabled = !state.isMutating,
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            testTag = "workspace.hosting.deployment.redeploy",
+                            onClick = onClick,
+                        )
+                    }
+                    onRequestCancel?.let { onClick ->
+                        DeploymentActionButton(
+                            title = "Cancel",
+                            icon = Icons.Rounded.Close,
+                            enabled = !state.isMutating,
+                            tint = vercelWarningColor(),
+                            testTag = "workspace.hosting.deployment.cancel",
+                            onClick = onClick,
+                        )
+                    }
+                    onRequestDelete?.let { onClick ->
+                        DeploymentActionButton(
+                            title = "Delete",
+                            icon = Icons.Rounded.Delete,
+                            enabled = !state.isMutating,
+                            tint = MaterialTheme.colorScheme.error,
+                            testTag = "workspace.hosting.deployment.delete",
+                            onClick = onClick,
+                        )
+                    }
+                }
+            }
+            state.actionError?.let { error ->
+                VercelFeedbackBanner(
+                    title = "Action failed",
+                    message = error,
+                    tint = MaterialTheme.colorScheme.error,
+                    testTag = "workspace.hosting.deployment.actionError",
+                )
+            }
+            state.actionMessage?.let { message ->
+                VercelFeedbackBanner(
+                    title = "Done",
+                    message = message,
+                    icon = Icons.Rounded.CheckCircle,
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    testTag = "workspace.hosting.deployment.actionSuccess",
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeploymentActionButton(
+    title: String,
+    icon: ImageVector,
+    enabled: Boolean,
+    tint: androidx.compose.ui.graphics.Color,
+    testTag: String,
+    onClick: () -> Unit,
+) {
+    val haptic = LocalHapticFeedback.current
+    Surface(
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            onClick()
+        },
+        enabled = enabled,
+        modifier = Modifier
+            .heightIn(min = 44.dp)
+            .testTag(testTag),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp), tint = tint)
+            Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = tint)
         }
     }
 }

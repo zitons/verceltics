@@ -240,6 +240,44 @@ class NativeVercelUiGateway private constructor(
             .mapIndexed { index, event -> event.toUi(index) }
     }
 
+    override suspend fun redeployDeployment(
+        project: VercelProjectUi,
+        deployment: VercelDeploymentUi,
+    ): Result<Unit> = capture {
+        val account = requireActiveAccount()
+        editorApi.redeployDeployment(
+            token = account.token,
+            projectName = project.name,
+            deploymentId = deployment.id,
+            target = deployment.target,
+            teamId = project.teamId,
+        ).executeAwait(executor)
+    }
+
+    override suspend fun cancelDeployment(
+        project: VercelProjectUi,
+        deployment: VercelDeploymentUi,
+    ): Result<Unit> = capture {
+        val account = requireActiveAccount()
+        editorApi.cancelDeployment(
+            token = account.token,
+            deploymentId = deployment.id,
+            teamId = project.teamId,
+        ).executeAwait(executor)
+    }
+
+    override suspend fun deleteDeployment(
+        project: VercelProjectUi,
+        deployment: VercelDeploymentUi,
+    ): Result<Unit> = capture {
+        val account = requireActiveAccount()
+        editorApi.deleteDeployment(
+            token = account.token,
+            deploymentId = deployment.id,
+            teamId = project.teamId,
+        ).executeAwait(executor)
+    }
+
     override suspend fun loadFavicon(domain: String): ImageBitmap? = favicons.load(domain)
 
     override fun cachedFavicon(domain: String): ImageBitmap? = favicons.cached(domain)

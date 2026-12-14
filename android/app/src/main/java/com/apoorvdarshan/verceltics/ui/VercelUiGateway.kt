@@ -47,6 +47,21 @@ interface VercelUiGateway {
         deployment: VercelDeploymentUi,
     ): Result<List<VercelDeploymentEventUi>> = Result.success(emptyList())
 
+    suspend fun redeployDeployment(
+        project: VercelProjectUi,
+        deployment: VercelDeploymentUi,
+    ): Result<Unit> = Result.failure(UnsupportedOperationException("Deployment actions are unavailable."))
+
+    suspend fun cancelDeployment(
+        project: VercelProjectUi,
+        deployment: VercelDeploymentUi,
+    ): Result<Unit> = Result.failure(UnsupportedOperationException("Deployment actions are unavailable."))
+
+    suspend fun deleteDeployment(
+        project: VercelProjectUi,
+        deployment: VercelDeploymentUi,
+    ): Result<Unit> = Result.failure(UnsupportedOperationException("Deployment actions are unavailable."))
+
     /**
      * The favicon served by [domain] itself, or null to show the letter tile. Implementations
      * must only contact the project's own public HTTPS origin, without cookies.

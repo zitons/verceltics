@@ -100,6 +100,9 @@ data class VercelDeploymentDetailUiState(
     val isLoading: Boolean = false,
     val hasLoaded: Boolean = false,
     val error: String? = null,
+    val isMutating: Boolean = false,
+    val actionError: String? = null,
+    val actionMessage: String? = null,
 )
 
 /**
@@ -452,6 +455,87 @@ class VercelConnectionViewModel(
         eventsGeneration += 1
         selectedDeployment = null
         _deploymentState.value = VercelDeploymentDetailUiState()
+    }
+
+    fun redeployDeployment() {
+        val project = analyticsProject ?: return
+        val deployment = selectedDeployment ?: return
+        if (_deploymentState.value.isMutating) return
+        _deploymentState.update { it.copy(isMutating = true, actionError = null, actionMessage = null) }
+        viewModelScope.launch {
+            val result = gateway.redeployDeployment(project, deployment)
+            if (selectedDeployment?.id != deployment.id) return@launch
+            result.fold(
+                onSuccess = {
+                    _deploymentState.update {
+                        it.copy(
+                            isMutating = false,
+                            actionError = null,
+                            actionMessage = "Redeployment queued for ${project.name}.",
+                        )
+                    }
+                    startContextLoad(forceRefresh = true)
+                    loadDeploymentEvents(forceRefresh = true)
+                },
+                onFailure = { error ->
+                    _deploymentState.update {
+                        it.copy(isMutating = false, actionError = messageOf(error), actionMessage = null)
+                    }
+                },
+            )
+        }
+    }
+
+    fun cancelDeployment() {
+        val project = analyticsProject ?: return
+        val deployment = selectedDeployment ?: return
+        if (_deploymentState.value.isMutating) return
+        _deploymentState.update { it.copy(isMutating = true, actionError = null, actionMessage = null) }
+        viewModelScope.launch {
+            val result = gateway.cancelDeployment(project, deployment)
+            if (selectedDeployment?.id != deployment.id) return@launch
+            result.fold(
+                onSuccess = {
+                    _deploymentState.update {
+                        it.copy(
+                            isMutating = false,
+                            actionError = null,
+                            actionMessage = "Deployment cancellation requested.",
+                        )
+                    }
+                    startContextLoad(forceRefresh = true)
+                    loadDeploymentEvents(forceRefresh = true)
+                },
+                onFailure = { error ->
+                    _deploymentState.update {
+                        it.copy(isMutating = false, actionError = messageOf(error), actionMessage = null)
+                    }
+                },
+            )
+        }
+    }
+
+    fun deleteDeployment(onDeleted: () -> Unit) {
+        val project = analyticsProject ?: return
+        val deployment = selectedDeployment ?: return
+        if (_deploymentState.value.isMutating) return
+        _deploymentState.update { it.copy(isMutating = true, actionError = null, actionMessage = null) }
+        viewModelScope.launch {
+            val result = gateway.deleteDeployment(project, deployment)
+            if (selectedDeployment?.id != deployment.id) return@launch
+            result.fold(
+                onSuccess = {
+                    startContextLoad(forceRefresh = true)
+                    closeDeployment()
+                    onDeleted()
+                },
+                onFailure = { error ->
+                    _deploymentState.update {
+                        it.copy(isMutating = false, actionError = messageOf(error), actionMessage = null)
+                    }
+                },
+            )
+        }
     }
 
     private fun loadDeploymentEvents(forceRefresh: Boolean) {
