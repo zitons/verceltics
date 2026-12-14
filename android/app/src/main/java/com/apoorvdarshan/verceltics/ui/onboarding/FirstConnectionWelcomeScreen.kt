@@ -423,28 +423,10 @@ private fun ProviderCatalogMarquee(modifier: Modifier = Modifier) {
         ProviderMarqueeLane(
             id = "hosting",
             title = stringResource(R.string.onboarding_lane_hosting),
-            providers = IntegrationCatalog.providers(Workspace.HOSTING),
-            durationMillis = 54_000,
+            providers = IntegrationCatalog.providers(Workspace.HOSTING).filter { it.id in setOf("vercel", "cloudflare") },
+            durationMillis = 36_000,
             direction = MarqueeDirection.LEFT,
             standardChipWidth = 150.dp,
-            autoMoves = autoMoves,
-        )
-        ProviderMarqueeLane(
-            id = "domains",
-            title = stringResource(R.string.onboarding_lane_domains),
-            providers = IntegrationCatalog.providers(Workspace.REGISTRARS),
-            durationMillis = 48_000,
-            direction = MarqueeDirection.RIGHT,
-            standardChipWidth = 156.dp,
-            autoMoves = autoMoves,
-        )
-        ProviderMarqueeLane(
-            id = "sites",
-            title = stringResource(R.string.onboarding_lane_sites),
-            providers = IntegrationCatalog.providers(Workspace.SITES),
-            durationMillis = 52_000,
-            direction = MarqueeDirection.LEFT,
-            standardChipWidth = 208.dp,
             autoMoves = autoMoves,
         )
     }

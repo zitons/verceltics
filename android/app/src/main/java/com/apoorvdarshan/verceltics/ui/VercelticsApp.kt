@@ -135,7 +135,10 @@ private enum class MainDestination(
     ;
 
     companion object {
-        fun fromId(id: String?): MainDestination = entries.firstOrNull { it.id == id } ?: HOSTING
+        fun fromId(id: String?): MainDestination = when (id) {
+            ABOUT.id -> ABOUT
+            else -> HOSTING
+        }
 
         fun fromNavigation(destination: AppNavigationDestination): MainDestination = when (destination) {
             AppNavigationDestination.HOSTING -> HOSTING

@@ -594,7 +594,7 @@ internal fun ConnectionCatalog(
     showsDragHandle: Boolean = true,
     footer: (@Composable () -> Unit)? = null,
 ) {
-    val providers = IntegrationCatalog.providers(selectedCategory)
+    val providers = IntegrationCatalog.providers(Workspace.HOSTING).filter { it.id in setOf("vercel", "cloudflare") }
     var query by rememberSaveable(selectedCategory.id) { mutableStateOf("") }
     var lastHandledFocusRequestId by rememberSaveable(selectedCategory.id) {
         mutableIntStateOf(0)

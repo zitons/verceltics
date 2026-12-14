@@ -223,9 +223,8 @@ struct FirstConnectionWelcomeView: View {
 
 private struct ProviderCatalogMarquee: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    private let totalCount = AccountProvider.allCases.count
-        + RegistrarProvider.allCases.count
-        + SiteIntegrationProvider.allCases.count
+    private let supportedProviders: [AccountProvider] = [.vercel, .cloudflare]
+    private var totalCount: Int { supportedProviders.count }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -246,35 +245,13 @@ private struct ProviderCatalogMarquee: View {
 
             ProviderMarqueeLane(
                 title: "HOSTING",
-                items: AccountProvider.allCases,
-                duration: 54,
+                items: supportedProviders,
+                duration: 36,
                 direction: .left,
                 standardChipWidth: 150,
                 name: \AccountProvider.displayName
             ) { provider in
                 ProviderMark(provider: provider, size: 21)
-            }
-
-            ProviderMarqueeLane(
-                title: "DOMAINS",
-                items: RegistrarProvider.allCases,
-                duration: 48,
-                direction: .right,
-                standardChipWidth: 156,
-                name: \RegistrarProvider.displayName
-            ) { provider in
-                RegistrarMark(provider: provider, size: 32)
-            }
-
-            ProviderMarqueeLane(
-                title: "SITE SERVICES",
-                items: SiteIntegrationProvider.allCases,
-                duration: 52,
-                direction: .left,
-                standardChipWidth: 208,
-                name: \SiteIntegrationProvider.displayName
-            ) { provider in
-                SiteProviderMark(provider: provider, size: 21)
             }
         }
     }

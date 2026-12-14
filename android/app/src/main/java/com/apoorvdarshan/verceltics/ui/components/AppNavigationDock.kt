@@ -93,6 +93,11 @@ enum class AppNavigationDestination(
     ABOUT("about", "About", "About", Icons.Rounded.Info),
 }
 
+private val visibleNavigationDestinations = listOf(
+    AppNavigationDestination.HOSTING,
+    AppNavigationDestination.ABOUT,
+)
+
 /**
  * Native Compose counterpart to the restored iOS system Liquid Glass navigation hierarchy.
  *
@@ -221,7 +226,7 @@ internal fun navigationDockArrangement(availableWidthDp: Float): NavigationDockA
 
 /** Estimated primary hit-target width in the stacked fallback, kept pure for unit coverage. */
 internal fun stackedPrimaryTargetWidthDp(availableWidthDp: Float): Float =
-    (availableWidthDp - 3f - (2f * 5f) - (3f * 4f)) / AppNavigationDestination.entries.size
+    (availableWidthDp - 3f - (2f * 5f) - (3f * 4f)) / visibleNavigationDestinations.size
 
 private fun accessibleLabeledDockHeight(fontScale: Float): Dp =
     (62f + (fontScale - 1f).coerceAtLeast(0f) * 28f).dp
@@ -247,7 +252,7 @@ private fun PrimaryNavigationDock(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppNavigationDestination.entries.forEach { destination ->
+            visibleNavigationDestinations.forEach { destination ->
                 NavigationDestinationButton(
                     destination = destination,
                     isSelected = selectedDestination == destination,
@@ -597,7 +602,7 @@ fun AppNavigationRail(
         },
         windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start),
     ) {
-        AppNavigationDestination.entries.forEach { destination ->
+        visibleNavigationDestinations.forEach { destination ->
             val showsBadge = showsAboutBadge && destination == AppNavigationDestination.ABOUT
             NavigationRailItem(
                 selected = selectedDestination == destination,

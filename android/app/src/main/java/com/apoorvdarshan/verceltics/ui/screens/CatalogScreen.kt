@@ -65,7 +65,7 @@ fun CatalogScreen(
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable(workspace.id) { mutableStateOf("") }
-    val providers = IntegrationCatalog.search(query, workspace)
+    val providers = IntegrationCatalog.search(query, workspace).filter { it.id in setOf("vercel", "cloudflare") }
 
     LazyColumn(
         modifier = modifier.testTag("catalog.${workspace.id}"),
@@ -88,7 +88,7 @@ fun CatalogScreen(
             InventoryBand(
                 workspace = workspace,
                 visibleCount = providers.size,
-                totalCount = IntegrationCatalog.providers(workspace).size,
+                totalCount = IntegrationCatalog.providers(workspace).count { it.id in setOf("vercel", "cloudflare") },
             )
         }
         item(key = "heading") {

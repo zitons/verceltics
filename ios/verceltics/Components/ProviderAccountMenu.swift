@@ -19,7 +19,7 @@ struct ProviderAccountMenu: View {
 
     var body: some View {
         Menu {
-            ForEach(AccountProvider.allCases) { provider in
+            ForEach([AccountProvider.vercel, .cloudflare]) { provider in
                 accountSection(provider: provider)
             }
 

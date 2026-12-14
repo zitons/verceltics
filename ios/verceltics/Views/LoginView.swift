@@ -124,11 +124,6 @@ struct LoginView: View {
     private var welcomeView: some View {
         ScrollView {
             VStack(spacing: 0) {
-                categorySelector
-                    .padding(.horizontal, 20)
-                    .padding(.top, 18)
-                    .frame(maxWidth: AppLayout.formMaxWidth)
-                    .frame(maxWidth: .infinity)
 
                 VStack(alignment: .leading, spacing: 12) {
                     Text(connectionCategory.sectionTitle)
@@ -140,7 +135,7 @@ struct LoginView: View {
                     switch connectionCategory {
                     case .hosting:
                         LazyVGrid(columns: providerColumns, spacing: 14) {
-                            ForEach(AccountProvider.allCases) { provider in
+                            ForEach([AccountProvider.vercel, .cloudflare]) { provider in
                                 providerButton(provider)
                             }
                         }

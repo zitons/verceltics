@@ -70,7 +70,9 @@ struct MainTabView: View {
         self.performsUpdateCheck = performsUpdateCheck
         self.performsAutomaticRefresh = performsAutomaticRefresh
         let storedValue = UserDefaults.standard.string(forKey: lastPrimaryWorkspaceKey)
-        let workspace = initialWorkspace ?? PrimaryWorkspace.restored(from: storedValue)
+        let _ = initialWorkspace
+        let _ = storedValue
+        let workspace = PrimaryWorkspace.hosting
         _selectedTab = State(initialValue: workspace.destination)
     }
 
@@ -92,20 +94,6 @@ struct MainTabView: View {
                 Color.clear
             }
 
-            Tab("Registrars", systemImage: "globe.americas.fill", value: MainTabDestination.registrars) {
-                RegistrarsView(
-                    searchRequestID: registrarSearchRequestID,
-                    backgroundRefreshRequestID: registrarRefreshRequestID
-                )
-            }
-
-            Tab("Sites", systemImage: "chart.xyaxis.line", value: MainTabDestination.sites) {
-                SitesView(
-                    searchRequestID: sitesSearchRequestID,
-                    backgroundRefreshRequestID: sitesRefreshRequestID
-                )
-            }
-
             Tab("About", systemImage: "info.circle", value: MainTabDestination.about) {
                 AboutView()
             }
@@ -115,7 +103,7 @@ struct MainTabView: View {
         .tint(AppTheme.textPrimary)
         .onChange(of: selectedTab) { _, newValue in
             if newValue == .search {
-                let workspace = PrimaryWorkspace.restored(from: lastPrimaryWorkspace)
+                let workspace = PrimaryWorkspace.hosting
                 selectedTab = workspace.destination
                 Task { @MainActor in
                     await Task.yield()
