@@ -185,8 +185,6 @@ struct ProjectsView: View {
     var backgroundRefreshRequestID = 0
     @Environment(AuthManager.self) private var authManager
     @Environment(\.horizontalSizeClass) private var hSize
-//    @Environment(\.requestReview) private var requestReview
-    @AppStorage("hasShownOnboardingRatePrompt") private var hasShownOnboardingRatePrompt = false
     @State private var vm: ProjectsViewModel
     @State private var searchText = ""
     @State private var isSearching = false
@@ -382,24 +380,6 @@ struct ProjectsView: View {
     private func loadProjects() async {
         guard let token = authManager.token else { return }
         await vm.load(token: token)
-        await maybeRequestReview()
-    }
-
-    /// Fire the native rating prompt once after the user's projects first
-    /// successfully load — fires for free users too. The system caps to ~3
-    /// prompts per user per year regardless.
-    private func maybeRequestReview() async {
-        guard !hasShownOnboardingRatePrompt,
-              vm.error == nil,
-              !vm.projects.isEmpty else { return }
-        do {
-            try await Task.sleep(for: .seconds(3))
-        } catch {
-            return
-        }
-        guard !Task.isCancelled else { return }
-//        requestReview()
-        hasShownOnboardingRatePrompt = true
     }
 
     private func refreshProjects() async {
